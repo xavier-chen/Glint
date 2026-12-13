@@ -6,7 +6,7 @@ version=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)
 out="$PWD/dist"
 mkdir -p "$out"
 stage=$(mktemp -d)
-volume="$stage/Glint"
+volume="$stage/image-root"
 mkdir -p "$volume"
 app="$volume/Glint.app"
 export MACOSX_DEPLOYMENT_TARGET=12.0
@@ -14,10 +14,10 @@ arm=aarch64-apple-darwin
 intel=x86_64-apple-darwin
 rustup target add "$arm" "$intel"
 cargo build --locked --release --target "$arm" --target "$intel"
-lipo -create "target/$arm/release/glint" "target/$intel/release/glint" -output "$stage/glint"
-lipo -verify_arch arm64 x86_64 "$stage/glint"
-lipo -info "$stage/glint"
-bash scripts/build-macos.sh "$stage/glint" "$app"
+lipo -create "target/$arm/release/glint" "target/$intel/release/glint" -output "$stage/universal-bin"
+lipo -verify_arch arm64 x86_64 "$stage/universal-bin"
+lipo -info "$stage/universal-bin"
+bash scripts/build-macos.sh "$stage/universal-bin" "$app"
 resources="$app/Contents/Resources"
 mkdir -p "$resources" "$stage/Glint.iconset"
 for size in 16 32 128 256 512; do
