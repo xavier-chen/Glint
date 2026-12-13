@@ -31,7 +31,7 @@ jobs:
             .event=="workflow_dispatch" and .conclusion=="success"' "$RUNNER_TEMP/run.json"
           sha=$(jq -r .head_sha "$RUNNER_TEMP/run.json")
           git merge-base --is-ancestor "$sha" HEAD
-          git diff --exit-code "$sha" HEAD -- Cargo.toml Cargo.lock build.rs src ui assets plugins locales scripts/translate.py
+          git diff --exit-code "$sha" HEAD -- Cargo.toml Cargo.lock build.rs src ui assets plugins locales resources scripts/translate.py scripts/setup-worker.py scripts/offline-ocr.py
           echo "BUILD_REVISION=$sha" >> "$GITHUB_ENV"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -90,8 +90,7 @@ jobs:
           sudo apt-get install -y ./dist/*.deb
           export GLINT_CONFIG_DIR="$RUNNER_TEMP/config"
           mkdir -p "$GLINT_CONFIG_DIR"
-          glint --ocr-file tests/ocr-bilingual.png | tee "$RUNNER_TEMP/ocr.txt"
-          grep -Fq 'Glint OCR 2026' "$RUNNER_TEMP/ocr.txt"
+          bash tests/first-run.sh /usr/bin/glint
           xvfb-run -a bash -ec '
             export GLINT_ISOLATED=1 XDG_RUNTIME_DIR=$(mktemp -d)
             glint --settings &
@@ -119,9 +118,12 @@ jobs:
           retention-days: 7
   test-windows:
     runs-on: windows-2022
-    timeout-minutes: 10
+    timeout-minutes: 25
     needs: package
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: Glint-installers
@@ -144,13 +146,17 @@ jobs:
           } finally {
             if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
           }
+          ./tests/first-run.ps1 -Binary $binary
           $p = Start-Process (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -PassThru -Wait
           if ($p.ExitCode -ne 0 -or (Test-Path $binary)) { throw 'Removal failed' }
   test-macos:
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 25
     needs: package
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: Glint-installers
@@ -180,6 +186,8 @@ jobs:
             wait "$pid" || test "$?" = 143
           }
           launch arm64
+          bash ../tests/first-run.sh "$binary" arm64
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
             launch x86_64
+            bash ../tests/first-run.sh "$binary" x86_64
           fi

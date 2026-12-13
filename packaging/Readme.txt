@@ -1,4 +1,4 @@
-Glint 0.6.0
+Glint 0.7.0
 https://github.com/xavier-chen/Glint
 
 Open Glint, choose Try toolbar, then select text in an editor. Close Preferences
@@ -21,8 +21,9 @@ In the portable archive, run ./glint or bash install.sh --gnome-keys.
 After installing the Debian package, run glint --gnome-keys to register
 the optional shortcuts. Use Ctrl+Alt with O, G or Y.
 
-Offline translation uses optional local model packs and a Python worker.
-Local OCR uses Tesseract with eng and chi_sim. The Debian package pulls in
-Tesseract and these languages. For other packages, install them separately.
-You can also configure translation or OCR providers in Preferences.
-For full setup instructions, see https://github.com/xavier-chen/Glint#offline-setup
+The first offline translation offers to install both English and Chinese
+models. Linux and Windows also offer local OCR if the selected Tesseract
+languages are missing. On macOS the app uses Apple Vision for OCR.
+Choose Download and install to continue, or use Check offline setup in
+Preferences to prepare for travel. After setup, both features work offline.
+See https://github.com/xavier-chen/Glint#offline-setup

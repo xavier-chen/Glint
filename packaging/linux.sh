@@ -44,7 +44,8 @@ Priority: optional
 Architecture: amd64
 Maintainer: XavierChen <1475907+xavier-chen@users.noreply.github.com>
 Installed-Size: $(du -sk "$deb/usr" | cut -f1)
-Depends: libc6 (>= $libc), libgcc-s1, libfontconfig1, libx11-6, libxkbcommon-x11-0, libxi6, libxrandr2, libxcursor1, libx11-xcb1, xdg-utils, python3-gi, tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-chi-sim
+Depends: libc6 (>= $libc), libgcc-s1, libfontconfig1, libx11-6, libxkbcommon-x11-0, libxi6, libxrandr2, libxcursor1, libx11-xcb1, xdg-utils, python3-gi
+Suggests: tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-chi-sim
 Recommends: xdg-desktop-portal, xwayland, libnotify-bin
 Homepage: https://github.com/xavier-chen/Glint
 Description: Text selection toolbar with translation and screen OCR
