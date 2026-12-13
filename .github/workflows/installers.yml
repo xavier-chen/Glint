@@ -112,3 +112,40 @@ jobs:
           }
           $p = Start-Process (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -PassThru -Wait
           if ($p.ExitCode -ne 0 -or (Test-Path $binary)) { throw 'Removal failed' }
+  test-macos:
+    runs-on: macos-15
+    timeout-minutes: 10
+    needs: package
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Glint-installers
+          path: dist
+      - name: Install the app from the disk image and test startup
+        run: |
+          set -euo pipefail
+          cd dist
+          shasum -a 256 -c SHA256SUMS
+          mount="$RUNNER_TEMP/GlintMount"
+          app="$RUNNER_TEMP/Glint.app"
+          mkdir "$mount"
+          hdiutil attach *.dmg -readonly -nobrowse -mountpoint "$mount"
+          ditto "$mount/Glint.app" "$app"
+          hdiutil detach "$mount"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          binary="$app/Contents/MacOS/glint"
+          lipo -verify_arch arm64 x86_64 "$binary"
+          export GLINT_CONFIG_DIR="$RUNNER_TEMP/GlintConfig"
+          launch() {
+            echo "Launching Glint on $1"
+            arch "-$1" "$binary" --settings &
+            pid=$!
+            sleep 6
+            kill -0 "$pid"
+            kill "$pid"
+            wait "$pid" || test "$?" = 143
+          }
+          launch arm64
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            launch x86_64
+          fi
