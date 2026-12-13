@@ -25,9 +25,32 @@ pub const LANGS: [&str; 6] = [
     "Korean",
     "French",
 ];
+
+// Stored by name so the app appearance is independent of toolbar theme IDs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Appearance {
+    Light = 1,
+    Dark = 2,
+    #[default]
+    #[serde(other)]
+    System = 0,
+}
+
+impl Appearance {
+    pub fn from_index(index: usize) -> Self {
+        match index {
+            1 => Self::Light,
+            2 => Self::Dark,
+            _ => Self::System,
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
+    pub appearance: Appearance,
     pub ui_language: crate::i18n::Language,
     pub theme: usize,
     pub layout: usize,
@@ -46,6 +69,7 @@ pub struct Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
+            appearance: Default::default(),
             ui_language: Default::default(),
             theme: 0,
             layout: 1,
@@ -255,6 +279,24 @@ fn load_plugin(path: &Path) -> Option<Plugin> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn appearance_is_independent_of_toolbar_theme() {
+        let mut c: Config = serde_json::from_str(r#"{"theme":7,"icons_only":true}"#).unwrap();
+        assert_eq!(c.appearance, Appearance::System);
+        for (index, name) in ["system", "light", "dark"].into_iter().enumerate() {
+            c.appearance = Appearance::from_index(index);
+            assert_eq!(c.appearance as usize, index);
+            let saved = serde_json::to_value(&c).unwrap();
+            assert_eq!(saved["appearance"], name);
+            let restored: Config = serde_json::from_value(saved).unwrap();
+            assert_eq!(restored.appearance, c.appearance);
+            assert_eq!(restored.theme, 7);
+            assert!(restored.icons_only);
+        }
+        let future: Config = serde_json::from_str(r#"{"appearance":"other","theme":2}"#).unwrap();
+        assert_eq!((future.appearance, future.theme), (Appearance::System, 2));
+    }
+
     #[test]
     fn web_actions_are_independent() {
         let list = web_plugins();

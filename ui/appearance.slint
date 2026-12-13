@@ -1,0 +1,39 @@
+import { Palette } from "std-widgets.slint";
+
+// Each panel owns its Slint palette. Unknown restores the platform preference
+// after a manual override. Use the resolved Fluent surface so our controls and
+// the standard editors react to the same system changes.
+export global Style {
+    in property <int> appearance;
+    changed appearance => {
+        Palette.color-scheme = appearance == 1 ? ColorScheme.light
+            : appearance == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+    private property <color> background: Palette.background;
+    private property <color> foreground: Palette.foreground;
+    out property <bool> dark: background.red < foreground.red;
+
+    out property <color> panel: dark ? #20212c : #ffffff;
+    out property <color> sidebar: dark ? #191a24 : #f6f7fc;
+    out property <color> card: dark ? #292b39 : #f6f7fb;
+    out property <color> control: dark ? #303241 : #f3f4f9;
+    out property <color> track: dark ? #161722 : #f2f3f8;
+    out property <color> selected: dark ? #383952 : #ffffff;
+    out property <color> hover: dark ? #36364c : #eceafa;
+    out property <color> highlight: dark ? #363254 : #e9e6ff;
+    out property <color> edge: dark ? #3b3d50 : #e3e4ef;
+    out property <color> selected-edge: dark ? #555474 : #e1e2ed;
+    out property <color> ink: dark ? #f2f2fb : #23263a;
+    out property <color> secondary: dark ? #c8cadf : #50546b;
+    out property <color> muted: dark ? #a6abc6 : #696e86;
+    out property <color> disabled: dark ? #86899f : #868a9f;
+    out property <color> accent: dark ? #bbaeff : #5941cc;
+    out property <color> accent-hover: dark ? #dbd5ff : #4b34bc;
+    out property <color> focus: dark ? #a595ff : #7863ef;
+    out property <color> primary: dark ? #7157dc : #6753e7;
+    out property <color> primary-hover: dark ? #745ee0 : #5642d9;
+    out property <color> shadow: dark ? #04040a90 : #13153536;
+    out property <color> danger: dark ? #ffb0bd : #c52f47;
+    out property <color> danger-hover: dark ? #53303f : #ffe9ec;
+    out property <color> danger-pressed: dark ? #6c3345 : #ffd3d8;
+}

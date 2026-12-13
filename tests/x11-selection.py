@@ -116,6 +116,14 @@ printf '%s\\n' "$1" >> "$XDG_RUNTIME_DIR/opened"
             assert "Map State: IsUnMapped" in hidden and process.poll() is None
         print(f"PASS: {title} is frameless and can close and reopen.")
 
+    def check_panel_colors(dark):
+        # Both frameless windows open at (0, 0) on a bare X server.
+        # Sample the header away from titles and buttons.
+        pump(.12)
+        sample = Gdk.pixbuf_get_from_window(Gdk.get_default_root_window(), 228, 72, 1, 1)
+        rgb = sample.get_pixels()[:3]
+        assert (max(rgb) < 90 if dark else min(rgb) > 215), tuple(rgb)
+
     def move_tile(start, end):
         # A bare Xvfb display places the settings panel at (0, 0).
         move(272 + 83 * start, 484)
@@ -168,6 +176,15 @@ printf '%s\\n' "$1" >> "$XDG_RUNTIME_DIR/opened"
         check_panel("--work", "Glint  ·  Workspace", 51)
         command("--settings")
         config = Path(tmp) / "config.json"
+        check_panel_colors(False)  # No portal or system preference on this display.
+        click(166, 384)
+        check_panel_colors(True)
+        assert json.loads(config.read_text())["appearance"] == "dark"
+        click(802, 60)
+        command("--work")
+        check_panel_colors(True)
+        click(518, 51)
+        command("--settings")
         click(151, 450)
         assert json.loads(config.read_text())["ui_language"] == "zh-CN"
         command("--try")
@@ -179,6 +196,14 @@ printf '%s\\n' "$1" >> "$XDG_RUNTIME_DIR/opened"
         pump(.6)
         command("--settings")
         assert "Glint  ·  偏好设置" in subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
+        check_panel_colors(True)
+        click(124, 384)
+        check_panel_colors(False)
+        assert json.loads(config.read_text())["appearance"] == "light"
+        click(66, 384)
+        check_panel_colors(False)
+        assert json.loads(config.read_text())["appearance"] == "system"
+        print("PASS: panel appearance persists and follows the desktop again after an override.")
         click(70, 450)
         assert json.loads(config.read_text())["ui_language"] == "en"
         command("--try")

@@ -1,12 +1,14 @@
+import { Style } from "appearance.slint";
+
 export struct Swatch { name: string, ink: color, soft: color, bar: color, accent: color, edge: color, field: color, end: color }
 export component Label inherits Text {
-    color: #23263a;
+    color: Style.ink;
     font-size: 14px;
     vertical-alignment: center;
 }
 export component Hint inherits Label {
     font-size: 13px;
-    color: #72758d;
+    color: Style.muted;
 }
 export component Action inherits Rectangle {
     in property <string> title;
@@ -15,34 +17,41 @@ export component Action inherits Rectangle {
     in property <image> symbol;
     callback click;
     width: 120px; height: 37px; border-radius: 9px;
-    background: solid ? (tap.has-hover ? #5642d9 : #6753e7) : (tap.has-hover ? #ece9ff : #f3f4f9);
+    background: solid ? (tap.has-hover ? Style.primary-hover : Style.primary) : (tap.has-hover ? Style.hover : Style.control);
     opacity: active ? 1 : 0.55;
     accessible-role: button; accessible-label: title;
     HorizontalLayout {
         alignment: center; spacing: 7px;
         if root.symbol.width > 0: Rectangle {
             width: 17px;
-            Image {source: root.symbol; width: 17px; height:17px; colorize: root.solid ? white : #6350d9;}
+            Image {source: root.symbol; width: 17px; height:17px; colorize: root.solid ? white : Style.accent;}
         }
-        Label {text: root.title; color: root.solid ? white : #443f69; font-weight: 600; font-size: 13px;}
+        Label {text: root.title; color: root.solid ? white : Style.secondary; font-weight: 600; font-size: 13px;}
     }
     tap := TouchArea { enabled: root.active; mouse-cursor: pointer; clicked => {root.click();} }
 }
 export component Choice inherits Rectangle {
     in property <[string]> choices;
     in property <int> current;
+    in property <bool> compact;
+    in property <length> first-width;
     callback pick(int);
     height: 42px;
-    background: #f2f3f8; border-radius: 11px;
+    background: Style.track; border-radius: 11px;
     HorizontalLayout {
         padding: 4px; spacing: 3px;
         for s[i] in root.choices: Rectangle {
             horizontal-stretch: 1;
+            min-width: i == 0 ? root.first-width : 0px;
+            accessible-role: radio-button;
+            accessible-label: s;
+            accessible-checked: i == root.current;
+            accessible-action-default => { root.pick(i); }
             border-radius: 8px;
-            background: i == root.current ? white : hover.has-hover ? #eae9f9 : transparent;
-            border-width: i == root.current ? 1px : 0px; border-color: #e1e2ed;
-            Label { horizontal-alignment: center; text: s; font-size: 13px;
-                color: i == root.current ? #5741d5 : #636680; font-weight: i == root.current ? 650 : 400; }
+            background: i == root.current ? Style.selected : hover.has-hover ? Style.hover : transparent;
+            border-width: i == root.current ? 1px : 0px; border-color: Style.selected-edge;
+            Label { horizontal-alignment: center; text: s; font-size: root.compact ? 12px : 13px;
+                color: i == root.current ? Style.accent : Style.secondary; font-weight: i == root.current ? 650 : 400; }
             hover := TouchArea {mouse-cursor: pointer; clicked => {root.pick(i);} }
         }
     }
@@ -60,14 +69,14 @@ export component IconSwitch inherits Rectangle {
     Label { x: 0px; text: @tr("Icons only"); font-weight: 600; }
     Rectangle {
         x: parent.width - 42px; width: 42px; height: 24px; border-radius: 12px;
-        background: root.checked ? (tap.has-hover ? #5944cf : #6753e7) : (tap.has-hover ? #b4b6ca : #c5c7d6);
+        background: root.checked ? (tap.has-hover ? Style.primary-hover : Style.primary) : (Style.dark ? (tap.has-hover ? #666b89 : #515571) : (tap.has-hover ? #b4b6ca : #c5c7d6));
         animate background { duration: 120ms; }
         Rectangle {
             x: root.checked ? 21px : 3px; width: 18px; height: 18px; border-radius: 9px; background: white;
             animate x { duration: 125ms; easing: ease-out; }
         }
         if keys.has-focus: Rectangle {
-            width: 48px; height: 30px; border-radius: 15px; border-width: 1px; border-color: #9381eb;
+            width: 48px; height: 30px; border-radius: 15px; border-width: 1px; border-color: Style.focus;
         }
     }
     keys := FocusScope {

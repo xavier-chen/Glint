@@ -161,6 +161,10 @@ impl App {
     fn sync(&self) {
         let s = &self.settings;
         let c = self.config.borrow();
+        s.global::<Style>().set_appearance(c.appearance as i32);
+        self.work
+            .global::<Style>()
+            .set_appearance(c.appearance as i32);
         s.set_theme(c.theme as i32);
         s.set_mode(c.toolbar_mode());
         s.set_order(c.order.as_slice().into());
@@ -257,6 +261,7 @@ impl App {
                 }
                 c.target = n;
             }
+            "appearance" => c.appearance = config::Appearance::from_index(n),
             "theme" => c.theme = themes::valid_index(n),
             "mode" => c.layout = n.clamp(1, 2),
             "icons-only" => c.icons_only = n == 1,

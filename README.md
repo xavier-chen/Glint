@@ -56,7 +56,7 @@ The installer adds a launcher for your user account. Omit `--gnome-keys` to skip
 | Windows x64 | Build with `cargo build --release --locked` in a Rust MSVC environment. Run `target\release\glint.exe`. | UI Automation reads selections. Region capture uses Windows PowerShell and Windows Forms. |
 | macOS | Install the Xcode command line tools and run `bash scripts/build-macos.sh`. Open `dist/Glint.app`. | The script signs the app locally. Grant Accessibility and Screen Recording access for selection and capture. |
 
-**Verification for 0.5.0** · Tested on Ubuntu with GNOME and XWayland. The Windows x64 build was cross-compiled with the GNU toolchain. The macOS Apple Silicon target passed `cargo check`. Native Windows and macOS sessions still need testing.
+**Verification for 0.6.0** · Tested on Ubuntu with GNOME and XWayland. The Windows x64 build was cross-compiled with the GNU toolchain. The macOS Apple Silicon target passed `cargo check`. Native Windows and macOS sessions still need testing.
 
 ## Your first selection
 
@@ -65,8 +65,13 @@ The installer adds a launcher for your user account. Omit `--gnome-keys` to skip
 3. Select text in an editor. Choose **Copy** to keep it on the clipboard, or **Translate** to open the editable workspace. Closing Preferences leaves Glint in the tray.
 
 <p align="center">
-  <img src="docs/images/preferences.png" width="800" alt="English Preferences with the Orbit theme, link preview, nine color palettes, layouts, button order, and auto-hide controls">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preferences-dark.png">
+    <img src="docs/images/preferences.png" width="800" alt="Glint Preferences with the Orbit toolbar, appearance switch, button order, and auto-hide controls">
+  </picture>
 </p>
+
+**Appearance** · Use the selector above Language in the Preferences sidebar. **System** follows your desktop by default, including changes while Glint is open. **Light** and **Dark** keep Preferences and the workspace in the chosen mode across restarts. The selection toolbar keeps its own theme. [Light preview](docs/images/preferences.png) · [Dark preview](docs/images/preferences-dark.png)
 
 **Language** · Glint starts in English. Select **中文** under **Language** in the lower-left corner of Preferences to [switch to Simplified Chinese](docs/images/preferences-zh-CN.png). The interface and tray menu update immediately. Glint remembers the choice independently of your translation target and OCR languages.
 
@@ -110,7 +115,10 @@ python3 -m venv "$base/translate"
 The [model installer](scripts/models.py) downloads two Argos Translate 1.9 packages, checks each SHA-256 digest, and extracts the models with their attribution files. The [worker](scripts/translate.py) uses CTranslate2 and SentencePiece on the CPU. Once installed, translation works offline.
 
 <p align="center">
-  <img src="docs/images/translation.png" width="480" alt="Offline translation from English into Simplified Chinese with editable source and result fields">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/translation-dark.png">
+    <img src="docs/images/translation.png" width="480" alt="Offline translation from English into Simplified Chinese with editable source and result fields">
+  </picture>
 </p>
 
 For a manual installation on any platform, use the same Python requirements and model installer. Set `GLINT_PYTHON` to the environment's Python executable, `GLINT_MODELS` to the directory containing both extracted model folders, and `GLINT_TESSERACT` to the OCR executable if it is outside `PATH`. The Linux launcher detects the installation paths above automatically.

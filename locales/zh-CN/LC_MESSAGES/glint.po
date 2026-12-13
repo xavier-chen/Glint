@@ -31,6 +31,9 @@ msgstr "杏仁"
 msgid "Amber"
 msgstr "琥珀"
 
+msgid "Appearance"
+msgstr "应用外观"
+
 msgid "Auto"
 msgstr "自动"
 
@@ -142,6 +145,9 @@ msgstr "拖动鼠标框选要识别的文字，松开后开始识别。"
 msgid "DuckDuckGo Search"
 msgstr "DuckDuckGo 搜索"
 
+msgid "Dark"
+msgstr "深色"
+
 msgid "Dusk"
 msgstr "夜幕"
 
@@ -213,6 +219,9 @@ msgstr "韩语"
 
 msgid "Language"
 msgstr "界面语言"
+
+msgid "Light"
+msgstr "浅色"
 
 msgid "Link"
 msgstr "网址"
@@ -414,6 +423,9 @@ msgstr "目标语言"
 
 msgid "Teal"
 msgstr "松石"
+
+msgid "System"
+msgstr "跟随系统"
 
 msgid "Text"
 msgstr "文字"
