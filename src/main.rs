@@ -1,4 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod components;
+use components::Pack;
 mod config;
 mod i18n;
 use i18n::tr;
@@ -14,7 +16,10 @@ use i_slint_backend_winit::{Backend, WinitWindowAccessor};
 use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode};
 use std::{
     cell::{Cell, RefCell},
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
     time::Duration,
 };
 
@@ -69,7 +74,15 @@ fn minimize(win: &impl ComponentHandle) {
     // minimization work on XWayland even when Slint's state is out of date.
     win.window().with_winit_window(|w| w.set_minimized(true));
 }
+#[derive(Clone)]
+struct Pending {
+    pack: Pack,
+    resume: Option<u64>,
+    stop: Arc<AtomicBool>,
+}
 pub struct App {
+    setup: Setup,
+    pending: RefCell<Option<Pending>>,
     settings: Settings,
     work: Work,
     popup: RefCell<Option<Popup>>,
@@ -106,7 +119,15 @@ impl App {
             app(|a| a.clear());
             slint::CloseRequestResponse::HideWindow
         });
+        let setup = Setup::new()?;
+        setup.on_run(|s| app(|a| a.command(&s)));
+        setup.window().on_close_requested(|| {
+            app(|a| a.cancel_setup());
+            slint::CloseRequestResponse::HideWindow
+        });
         let this = Self {
+            setup,
+            pending: RefCell::default(),
             settings,
             work,
             popup: RefCell::new(None),
@@ -162,6 +183,9 @@ impl App {
         let s = &self.settings;
         let c = self.config.borrow();
         s.global::<Style>().set_appearance(c.appearance as i32);
+        self.setup
+            .global::<Style>()
+            .set_appearance(c.appearance as i32);
         self.work
             .global::<Style>()
             .set_appearance(c.appearance as i32);
@@ -436,6 +460,14 @@ impl App {
             }
             "minimize-settings" => minimize(&self.settings),
             "minimize-work" => minimize(w),
+            "minimize-setup" => minimize(&self.setup),
+            "cancel-setup" => {
+                self.cancel_setup();
+                let _ = self.setup.hide();
+            }
+            "install" => self.install(),
+            "setup-ocr" => self.check_setup(Pack::Ocr),
+            "setup-translation" => self.check_setup(Pack::Translation),
             "config" | "folder" => {
                 let dir = if s == "config" {
                     config::root()
@@ -548,6 +580,96 @@ impl App {
             _ => {}
         }
     }
+    fn check_setup(&self, pack: Pack) {
+        let lang = self.config.borrow().ocr_lang;
+        self.message(tr("Checking offline components…"));
+        std::thread::spawn(move || {
+            let ready = match pack {
+                Pack::Ocr => services::ocr_ready(lang),
+                Pack::Translation => services::translation_ready(),
+            };
+            post(move |a| {
+                if ready {
+                    a.message(tr("Offline components are ready."));
+                } else {
+                    a.offer_setup(pack, None);
+                }
+            });
+        });
+    }
+
+    fn offer_setup(&self, pack: Pack, resume: Option<u64>) {
+        if let Some(pending) = self.pending.borrow_mut().as_mut() {
+            if pending.pack == pack && resume.is_some() {
+                pending.resume = resume;
+            }
+            present(&self.setup);
+            return;
+        }
+        self.pending.replace(Some(Pending {
+            pack,
+            resume,
+            stop: Arc::new(AtomicBool::new(false)),
+        }));
+        self.setup.set_ocr(pack == Pack::Ocr);
+        self.setup.set_size_mb(pack.size_mb() as i32);
+        self.setup.set_busy(false);
+        self.setup.set_failed(false);
+        present(&self.setup);
+    }
+
+    fn cancel_setup(&self) {
+        if let Some(p) = self.pending.take() {
+            p.stop.store(true, Ordering::Relaxed);
+        }
+    }
+
+    fn install(&self) {
+        if self.setup.get_busy() {
+            return;
+        }
+        let Some(pending) = self.pending.borrow().clone() else {
+            return;
+        };
+        self.setup.set_percent(0);
+        self.setup.set_failed(false);
+        self.setup.set_status(tr("Preparing download…").into());
+        self.setup.set_busy(true);
+        std::thread::spawn(move || {
+            let stop = pending.stop;
+            let result = components::install(pending.pack, &stop, |phase, n, total| {
+                let phase = phase.to_string();
+                let flag = stop.clone();
+                post(move |a| {
+                    if !flag.load(Ordering::Relaxed) {
+                        a.setup.set_status(tr(&phase).into());
+                        a.setup.set_percent((100 * n / total) as i32);
+                    }
+                });
+            });
+            post(move |a| {
+                if stop.load(Ordering::Relaxed) {
+                    return;
+                }
+                a.setup.set_busy(false);
+                if let Err(e) = result {
+                    a.setup.set_status(tr(e).into());
+                    a.setup.set_failed(true);
+                    return;
+                }
+                let _ = a.setup.hide();
+                let Some(p) = a.pending.take() else { return };
+                a.message(tr("Offline components are ready."));
+                if p.resume == Some(a.job.get()) {
+                    match p.pack {
+                        Pack::Translation if a.config.borrow().provider == 0 => a.translate(),
+                        Pack::Ocr if !a.config.borrow().cloud => a.ocr(),
+                        _ => {}
+                    }
+                }
+            });
+        });
+    }
     fn translate(&self) {
         let text = self.work.get_source_text().to_string();
         let c = self.config.borrow().clone();
@@ -574,6 +696,10 @@ impl App {
                         w.set_output(s.into());
                         w.set_note(tr("Translation complete").into());
                     }
+                    Err(s) if c.provider == 0 && i18n::source(&s) == services::OFFLINE_ERROR => {
+                        w.set_note(tr("Offline setup required").into());
+                        a.offer_setup(Pack::Translation, Some(id));
+                    }
                     Err(s) => w.set_note(s.into()),
                 }
             });
@@ -584,6 +710,14 @@ impl App {
         let k = self.keys.borrow().clone();
         let id = self.job.get();
         std::thread::spawn(move || {
+            if !c.cloud && !services::ocr_ready(c.ocr_lang) {
+                post(move |a| {
+                    if a.job.get() == id {
+                        a.offer_setup(Pack::Ocr, Some(id));
+                    }
+                });
+                return;
+            }
             std::thread::sleep(Duration::from_millis(260));
             let result = match platform::capture() {
                 Ok(None) => return,
@@ -626,6 +760,19 @@ fn place(
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let arg = std::env::args().nth(1).unwrap_or_else(|| "settings".into());
+    if matches!(arg.as_str(), "--install-ocr" | "--install-translation") {
+        Config::load().ui_language.select();
+        #[cfg(target_os = "macos")]
+        if arg == "--install-ocr" && services::ocr_ready(0) {
+            return Ok(());
+        }
+        components::install_cli(if arg == "--install-ocr" {
+            Pack::Ocr
+        } else {
+            Pack::Translation
+        })?;
+        return Ok(());
+    }
     if arg == "--ocr-file" || arg == "--translate" {
         let c = Config::load();
         c.ui_language.select();

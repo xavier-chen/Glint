@@ -17,6 +17,8 @@ def run(app, tmp, number):
         DBUS_SESSION_BUS_ADDRESS=f"unix:path={tmp}/no-session-bus",
     )
     os.environ.pop("WAYLAND_DISPLAY", None)
+    for key in ("GLINT_PYTHON", "GLINT_MODELS", "GLINT_TESSERACT"):
+        os.environ.pop(key, None)
     import gi
     gi.require_version("Gtk", "3.0")
     gi.require_version("Gdk", "3.0")
@@ -172,6 +174,21 @@ printf '%s\\n' "$1" >> "$XDG_RUNTIME_DIR/opened"
         assert opened.read_text().splitlines() == destinations + ["https://" + link]
         assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == copied
         print("PASS: open link preserves parameters and leaves the clipboard intact.")
+        for action in ("--ocr", "--translate-clipboard"):
+            command(action)
+            pump(.35)
+            title = "Glint  ·  Offline setup"
+            info = subprocess.check_output(["xwininfo", "-name", title], text=True)
+            assert "Map State: IsViewable" in info, action
+            assert not (Path(tmp) / "components").exists()
+            _, _, x, y = popup(title)
+            click(x + 200, y + 230)  # Not now
+            pump(.15)
+            info = subprocess.check_output(["xwininfo", "-name", title], text=True)
+            assert "Map State: IsUnMapped" in info
+            assert not (Path(tmp) / "components").exists()
+        click(518, 51)
+        print("PASS: missing OCR and translation prompt on first use and respect deferral.")
         check_panel("--settings", "Glint  ·  Preferences", 60)
         check_panel("--work", "Glint  ·  Workspace", 51)
         command("--settings")

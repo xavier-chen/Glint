@@ -1,3 +1,4 @@
+use crate::components::Pack;
 use crate::config::{Config, Keys};
 use crate::i18n::tr;
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -43,6 +44,94 @@ fn endpoint_allowed(s: &str) -> bool {
             matches!(h, "localhost" | "127.0.0.1") && p.parse::<u16>().is_ok()
         })
 }
+pub const OFFLINE_ERROR: &str = "Install the offline models or choose another service.";
+const OCR_LANGS: [&str; 3] = ["chi_sim+eng", "chi_sim", "eng"];
+
+fn translator(lang: &str) -> Option<Command> {
+    if let Some(mut cmd) = Pack::Translation.command() {
+        cmd.arg(lang);
+        return Some(cmd);
+    }
+    let models = std::env::var_os("GLINT_MODELS")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| crate::config::root().join("models"));
+    let pair = if lang == "zh" { "en_zh" } else { "zh_en" };
+    let folder = models.join(format!("translate-{pair}-1_9"));
+    if !folder.join("model/model.bin").is_file() || !folder.join("sentencepiece.model").is_file() {
+        return None;
+    }
+    let py = std::env::var_os("GLINT_PYTHON").unwrap_or_else(|| {
+        if cfg!(windows) {
+            "python".into()
+        } else {
+            "python3".into()
+        }
+    });
+    let mut cmd = Command::new(py);
+    cmd.env("GLINT_MODELS", models)
+        .args(["-c", include_str!("../scripts/translate.py"), lang]);
+    Some(cmd)
+}
+
+fn probe(mut command: Command) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
+}
+pub fn translation_ready() -> bool {
+    ["en", "zh"]
+        .iter()
+        .all(|lang| translator(lang).is_some_and(probe))
+}
+
+fn tesseract() -> Command {
+    Command::new(std::env::var_os("GLINT_TESSERACT").unwrap_or_else(|| "tesseract".into()))
+}
+
+#[cfg(target_os = "macos")]
+fn vision() -> Option<Command> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let helper = dir.join("glint-vision");
+    (dir.ends_with("Contents/MacOS")
+        && helper.is_file()
+        && std::env::var_os("GLINT_TESSERACT").is_none())
+    .then(|| Command::new(helper))
+}
+
+pub fn ocr_ready(index: usize) -> bool {
+    #[cfg(target_os = "macos")]
+    if vision().is_some() {
+        return true;
+    }
+    let langs = OCR_LANGS[index];
+    if let Some(mut cmd) = Pack::Ocr.command() {
+        cmd.args([langs, "--check"]);
+        return probe(cmd);
+    }
+    let mut cmd = tesseract();
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000);
+    }
+    cmd.arg("--list-langs").output().is_ok_and(|out| {
+        let data = String::from_utf8_lossy(&out.stdout);
+        out.status.success()
+            && langs
+                .split('+')
+                .all(|l| data.lines().any(|s| s.trim() == l))
+    })
+}
+
 pub fn translate(c: &Config, k: &Keys, text: &str) -> Outcome {
     if text.trim().is_empty() {
         return Err(tr("Enter some text first.").into());
@@ -59,23 +148,8 @@ pub fn translate(c: &Config, k: &Keys, text: &str) -> Outcome {
         if !matches!(lang, "en" | "zh") {
             return Err(tr("Offline mode supports English and Chinese only.").into());
         }
-        let py = std::env::var_os("GLINT_PYTHON").unwrap_or_else(|| {
-            if cfg!(windows) {
-                "python".into()
-            } else {
-                "python3".into()
-            }
-        });
-        let mut cmd = Command::new(py);
-        if std::env::var_os("GLINT_MODELS").is_none() {
-            cmd.env("GLINT_MODELS", crate::config::root().join("models"));
-        }
-        cmd.args(["-c", include_str!("../scripts/translate.py"), lang]);
-        return worker(
-            cmd,
-            Some(text.as_bytes()),
-            tr("Install the offline models or choose another service."),
-        );
+        let cmd = translator(lang).ok_or_else(|| tr(OFFLINE_ERROR))?;
+        return worker(cmd, Some(text.as_bytes()), tr(OFFLINE_ERROR));
     }
     if i > 1 && !endpoint_allowed(url) {
         return Err(tr("Use HTTPS or a loopback address.").into());
@@ -205,8 +279,12 @@ fn enlarged(gray: &image::GrayImage) -> Option<Vec<u8>> {
 
 pub fn ocr(c: &Config, k: &Keys, file: &Path) -> Outcome {
     if !c.cloud {
-        let mut engine =
-            Command::new(std::env::var_os("GLINT_TESSERACT").unwrap_or_else(|| "tesseract".into()));
+        let langs = OCR_LANGS[c.ocr_lang];
+        #[cfg(target_os = "macos")]
+        if let Some(mut cmd) = vision() {
+            cmd.arg(langs).arg(file);
+            return worker(cmd, None, tr("Could not read the screenshot."));
+        }
         // Desktop text is often 12–16 pixels high. Improve small glyphs without
         // decoding or scaling very large inputs in the resident process.
         let mut input = None;
@@ -217,20 +295,25 @@ pub fn ocr(c: &Config, k: &Keys, file: &Path) -> Outcome {
                 input = enlarged(&bitmap.into_luma8());
             }
         }
-        if input.is_some() {
-            engine.arg("stdin");
+        let engine = if let Some(mut cmd) = Pack::Ocr.command() {
+            cmd.arg(langs).arg(if input.is_some() {
+                Path::new("-")
+            } else {
+                file
+            });
+            cmd
         } else {
-            engine.arg(file);
-        }
-        engine
-            .args([
-                "stdout",
-                "-l",
-                ["chi_sim+eng", "chi_sim", "eng"][c.ocr_lang],
-                "--psm",
-                "6",
-            ])
-            .env("OMP_THREAD_LIMIT", "2");
+            let mut engine = tesseract();
+            engine
+                .arg(if input.is_some() {
+                    Path::new("stdin")
+                } else {
+                    file
+                })
+                .args(["stdout", "-l", langs, "--psm", "6"])
+                .env("OMP_THREAD_LIMIT", "2");
+            engine
+        };
         return worker(
             engine,
             input.as_deref(),

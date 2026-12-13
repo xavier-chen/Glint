@@ -4,6 +4,7 @@ import { Swatch, Label, Hint, Bar, Action, Choice, Tool, IconSwitch } from "comm
 import { OrderStrip } from "order.slint";
 import { Panel } from "panel.slint";
 export { Style } from "appearance.slint";
+export { Setup } from "setup.slint";
 export { Popup, Swatch, Tool } from "common.slint";
 
 export struct Addon { title:string, enabled:bool, description:string }
@@ -76,7 +77,7 @@ export component Settings inherits Panel {
             Hint {x: root.chinese ? 112px : 98px; font-size: 12px; text: root.paused ? @tr("Resume") : @tr("Pause");}
             status := TouchArea { mouse-cursor: pointer; clicked => {root.command("pause");} }
         }
-        Hint { x: 28px; y: 532px; height: 19px; text: "Glint   0.6.0"; font-size: 12px; }
+        Hint { x: 28px; y: 532px; height: 19px; text: "Glint   0.7.0"; font-size: 12px; }
     }
     Rectangle {
         x: 216px; width: 574px; height: 100%;
@@ -174,6 +175,7 @@ export component Settings inherits Panel {
             if root.service > 0 && root.service != 3: LineEdit {x:122px;y:383px; width:452px; input-type:password; text <=> root.secret; edited(text)=>{root.command("fields");} }
             if root.service > 0: Hint {x:0px; y:431px; height:43px; text:@tr("Translate sends text to this service. Keys are stored locally in plain text.");}
             Action {x:0px; y:493px; width:150px; title:@tr("Open translator"); solid:true; symbol:@image-url("icons/translate.svg");click=>{root.command("work");}}
+            if root.service == 0: Action {x:162px; y:493px; width:164px; title:@tr("Check offline setup"); click=>{root.command("setup-translation");}}
         }
         if root.page == 2: Rectangle {
             Rectangle {
@@ -197,13 +199,14 @@ export component Settings inherits Panel {
                 Hint {x: 20px; y: 87px; height: 22px; text: root.ocr-hint; color: Style.secondary;}
             }
             Label {x:0px; y:228px; height:22px; text:@tr("OCR engine");font-weight:600;}
-            Choice {y:260px; choices:[@tr("Local  ·  Tesseract"),@tr("Cloud  ·  OCR.Space")];current:root.cloud ? 1 : 0;pick(i)=>{root.set-option("cloud",i);}}
+            Choice {y:260px; choices:[@tr("Local OCR"),@tr("Cloud  ·  OCR.Space")];current:root.cloud ? 1 : 0;pick(i)=>{root.set-option("cloud",i);}}
             Label {x:0px; y:324px; height:22px; text:@tr("Recognition language");font-weight:600;}
             Choice {y:356px;choices:[root.cloud ? @tr("Auto") : @tr("Chinese + English"),@tr("Chinese"),@tr("English")]; current:root.ocr-language;pick(i)=>{root.set-option("ocr-lang",i);}}
             if root.cloud: Label {x:0px; y:423px; height:34px; text:@tr("API key");}
             if root.cloud: LineEdit {x:122px; y:423px; width:452px; input-type:password; text <=> root.ocr-secret; edited(text)=>{root.command("fields");} }
             Hint {x:0px; y:root.cloud ? 465px : 414px; height:58px;
                 text:root.cloud ? @tr("OCR.Space receives the selected region. Keys are stored locally in plain text.") : @tr("OCR runs locally. Edit, copy or translate the result in the workspace.");}
+            if !root.cloud: Action {x:0px; y:493px; width:164px; title:@tr("Check offline setup"); click=>{root.command("setup-ocr");}}
         }
         if root.page == 3: Rectangle {
             Hint {x:0px; y:77px; height:43px; text:@tr("Search and Open link use your browser only when you click them.");}

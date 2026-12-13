@@ -1,0 +1,68 @@
+import { Style } from "appearance.slint";
+import { Panel } from "panel.slint";
+import { Label, Hint, Action } from "common.slint";
+
+export component Setup inherits Panel {
+    title: @tr("Glint  ·  Offline setup");
+    panel-width: 448px; panel-height: 258px; header-height: 76px;
+    in property <bool> ocr;
+    in property <int> size-mb;
+    in property <bool> busy;
+    in property <bool> failed;
+    in property <string> status;
+    in property <int> percent;
+    callback run(string);
+    minimize-requested => { root.run("minimize-setup"); }
+    Rectangle {
+        x: 24px; y: 18px; width: 40px; height: 40px;
+        background: Style.highlight; border-radius: 12px;
+        Image {
+            width: 23px; height: 23px; colorize: Style.accent;
+            source: root.ocr ? @image-url("icons/ocr.svg") : @image-url("icons/translate.svg");
+        }
+    }
+    Label {
+        x: 76px; y: 18px; height: 40px; font-size: 19px; font-weight: 700;
+        text: root.ocr ? @tr("Offline OCR") : @tr("Offline translation");
+    }
+    Rectangle {
+        x: 24px; y: 76px; width: 400px; height: 99px;
+        background: Style.card; border-radius: 13px;
+        Label {
+            x: 16px; y: 13px; height: 25px; font-weight: 650;
+            text: root.busy ? root.status : root.failed ? @tr("Setup interrupted") : @tr("English and Simplified Chinese");
+            color: root.failed ? Style.danger : Style.ink;
+        }
+        Hint {
+            x: parent.width - self.width - 16px; y: 13px; height: 25px;
+            color: Style.accent; font-weight: 650;
+            text: root.busy ? root.percent + "%" : root.size-mb + " MB";
+        }
+        if !root.busy: Hint {
+            x: 16px; y: 40px; height: 48px; width: 368px; wrap: word-wrap; color: Style.secondary;
+            text: root.failed ? root.status : root.ocr
+                ? @tr("Install the OCR engine and language packs. Screenshots stay on this device.")
+                : @tr("Install the translation engine and both language models. Your text stays on this device.");
+        }
+        if root.busy: Rectangle {
+            x: 16px; y: 49px; height: 6px; width: 368px;
+            border-radius: 3px; background: Style.edge;
+            Rectangle {
+                x: 0px; height: 100%; width: parent.width * root.percent / 100;
+                border-radius: 3px; background: Style.primary;
+                animate width { duration: 120ms; }
+            }
+        }
+        if root.busy: Hint { x: 16px; y: 64px; height: 21px; text: @tr("You can minimize this window."); }
+    }
+    Action {
+        x: root.busy ? 324px : 140px; y: 197px; width: 100px;
+        title: root.busy ? @tr("Cancel") : @tr("Not now");
+        click => { root.run("cancel-setup"); }
+    }
+    if !root.busy: Action {
+        x: 250px; y: 197px; width: 174px; solid: true;
+        title: root.failed ? @tr("Try again") : @tr("Download and install");
+        click => { root.run("install"); }
+    }
+}

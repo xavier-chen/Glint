@@ -1582,7 +1582,7 @@ dependencies = [
 
 [[package]]
 name = "glint"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -1590,6 +1590,7 @@ dependencies = [
  "core-foundation 0.10.1",
  "core-graphics",
  "directories",
+ "flate2",
  "global-hotkey",
  "i-slint-backend-winit",
  "image",
@@ -1599,11 +1600,13 @@ dependencies = [
  "open",
  "percent-encoding",
  "raw-window-handle",
+ "ring",
  "rspolib",
  "serde",
  "serde_json",
  "slint",
  "slint-build",
+ "tar",
  "tempfile",
  "tray-icon",
  "ureq",

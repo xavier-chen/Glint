@@ -507,3 +507,96 @@ msgstr "文字工作台"
 
 msgid "⌘ + Shift + O          Capture text\n\n⌘ + Shift + G          Clipboard toolbar\n\n⌘ + Shift + Y          Translate clipboard"
 msgstr "⌘ + Shift + O          截图识字\n\n⌘ + Shift + G          剪贴板工具\n\n⌘ + Shift + Y          翻译剪贴板"
+
+msgid "Glint  ·  Offline setup"
+msgstr "Glint  ·  离线组件"
+
+msgid "Offline OCR"
+msgstr "离线文字识别"
+
+msgid "Offline translation"
+msgstr "离线翻译"
+
+msgid "Setup interrupted"
+msgstr "安装未完成"
+
+msgid "English and Simplified Chinese"
+msgstr "英语和简体中文"
+
+msgid "Install the OCR engine and language packs. Screenshots stay on this device."
+msgstr "安装文字识别引擎和中英文语言包。截图仅在本机处理。"
+
+msgid "Install the translation engine and both language models. Your text stays on this device."
+msgstr "安装翻译引擎和中英双向翻译模型。文字仅在本机处理。"
+
+msgid "You can minimize this window."
+msgstr "可以最小化窗口，安装会在后台继续。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Not now"
+msgstr "暂不安装"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "Download and install"
+msgstr "下载并安装"
+
+msgid "Check offline setup"
+msgstr "检查离线组件"
+
+msgid "Local OCR"
+msgstr "本地识别"
+
+msgid "Checking offline components…"
+msgstr "正在检查离线组件…"
+
+msgid "Offline components are ready."
+msgstr "离线组件已就绪。"
+
+msgid "Preparing download…"
+msgstr "正在准备下载…"
+
+msgid "Offline setup required"
+msgstr "需要安装离线组件"
+
+msgid "Cannot save files. Check storage space and permissions."
+msgstr "无法保存文件，请检查剩余空间和文件夹权限。"
+
+msgid "Download failed. Check your connection and try again."
+msgstr "下载失败，请检查网络连接后重试。"
+
+msgid "File verification failed. Please retry."
+msgstr "文件校验失败，请重新下载。"
+
+msgid "The offline engine could not start. Retry or choose a service."
+msgstr "离线引擎启动失败，请重试或选择其他服务。"
+
+msgid "Installation canceled"
+msgstr "已取消安装"
+
+msgid "An installation is already in progress."
+msgstr "另一个安装任务还在运行，请稍后重试。"
+
+msgid "Offline packages are unavailable on this platform."
+msgstr "当前平台暂不支持安装离线组件。"
+
+msgid "Downloading runtime"
+msgstr "正在下载运行环境"
+
+msgid "Downloading translation models"
+msgstr "正在下载翻译模型"
+
+msgid "Downloading language data"
+msgstr "正在下载语言包"
+
+msgid "Downloading engine"
+msgstr "正在下载引擎"
+
+msgid "Preparing runtime"
+msgstr "正在配置运行环境"
+
+msgid "Installing and testing"
+msgstr "正在安装并验证"
