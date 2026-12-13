@@ -60,9 +60,19 @@ jobs:
           } finally {
             if (!$process.HasExited) { $process.Kill() }
           }
-      - name: Package and verify macOS Universal DMG
+      - name: Build for both Mac architectures
         if: runner.os == 'macOS'
-        run: bash packaging/macos.sh
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '12.0'
+        run: |
+          arm=aarch64-apple-darwin
+          intel=x86_64-apple-darwin
+          rustup target add "$arm" "$intel"
+          cargo build --locked --release --target "$arm" --target "$intel"
+          mkdir -p dist
+          cp "target/$arm/release/glint" dist/glint-arm64
+          cp "target/$intel/release/glint" dist/glint-x86_64
+          python3 packaging/notices.py "$arm" "$intel" > dist/Third-party-notices.txt
       - name: Record input revision and output hashes
         shell: bash
         run: |

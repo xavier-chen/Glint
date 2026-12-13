@@ -9,13 +9,10 @@ stage=$(mktemp -d)
 volume="$stage/image-root"
 mkdir -p "$volume"
 app="$volume/Glint.app"
+input=${1:?Pass the glint-macos artifact directory}
 export MACOSX_DEPLOYMENT_TARGET=12.0
-arm=aarch64-apple-darwin
-intel=x86_64-apple-darwin
-rustup target add "$arm" "$intel"
-cargo build --locked --release --target "$arm" --target "$intel"
-lipo -create "target/$arm/release/glint" "target/$intel/release/glint" -output "$stage/universal-bin"
-lipo -verify_arch arm64 x86_64 "$stage/universal-bin"
+lipo -create "$input/glint-arm64" "$input/glint-x86_64" -output "$stage/universal-bin"
+lipo "$stage/universal-bin" -verify_arch arm64 x86_64
 lipo -info "$stage/universal-bin"
 bash scripts/build-macos.sh "$stage/universal-bin" "$app"
 resources="$app/Contents/Resources"
@@ -28,7 +25,7 @@ iconutil -c icns "$stage/Glint.iconset" -o "$resources/Glint.icns"
 /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string Glint.icns' "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string $MACOSX_DEPLOYMENT_TARGET" "$app/Contents/Info.plist"
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
-python3 packaging/notices.py "$arm" "$intel" > "$resources/Third-party notices.txt"
+cp "$input/Third-party-notices.txt" "$resources/Third-party notices.txt"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ln -s /Applications "$volume/Applications"
@@ -39,6 +36,6 @@ hdiutil verify "$dmg"
 mkdir "$stage/mount"
 hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$stage/mount"
 codesign --verify --deep --strict "$stage/mount/Glint.app"
-lipo -verify_arch arm64 x86_64 "$stage/mount/Glint.app/Contents/MacOS/glint"
+lipo "$stage/mount/Glint.app/Contents/MacOS/glint" -verify_arch arm64 x86_64
 test -L "$stage/mount/Applications"
 hdiutil detach "$stage/mount"

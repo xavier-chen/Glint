@@ -10,8 +10,8 @@ permissions:
   contents: read
   actions: read
 jobs:
-  package:
-    runs-on: ubuntu-24.04
+  disk-image:
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -19,6 +19,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check provenance of native builds
+        id: provenance
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ inputs.build }}
@@ -32,6 +33,38 @@ jobs:
           git merge-base --is-ancestor "$sha" HEAD
           git diff --exit-code "$sha" HEAD -- Cargo.toml Cargo.lock build.rs src ui assets plugins locales scripts/translate.py
           echo "BUILD_REVISION=$sha" >> "$GITHUB_ENV"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          run-id: ${{ inputs.build }}
+          github-token: ${{ github.token }}
+          name: glint-macos
+          path: native/mac
+      - name: Create and verify a Universal disk image
+        run: |
+          test "$(cat native/mac/revision.txt)" = "$BUILD_REVISION"
+          bash packaging/macos.sh native/mac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: disk-image
+          path: dist/*.dmg
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+    outputs:
+      revision: ${{ steps.provenance.outputs.sha }}
+  package:
+    needs: disk-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: disk-image
+          path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           run-id: ${{ inputs.build }}
@@ -39,6 +72,8 @@ jobs:
           pattern: glint-*
           path: native
       - name: Assemble packages
+        env:
+          BUILD_REVISION: ${{ needs.disk-image.outputs.revision }}
         run: |
           set -euo pipefail
           for platform in linux windows macos; do
@@ -48,7 +83,6 @@ jobs:
           sudo apt-get install -y nsis desktop-file-utils xvfb xauth
           bash packaging/linux.sh native/glint-linux dist
           bash packaging/windows.sh native/glint-windows dist
-          cp native/glint-macos/*.dmg dist/
           (cd dist && sha256sum Glint-* | tee SHA256SUMS)
       - name: Install, start and remove the Linux packages
         run: |
@@ -134,7 +168,7 @@ jobs:
           hdiutil detach "$mount"
           codesign --verify --deep --strict --verbose=2 "$app"
           binary="$app/Contents/MacOS/glint"
-          lipo -verify_arch arm64 x86_64 "$binary"
+          lipo "$binary" -verify_arch arm64 x86_64
           export GLINT_CONFIG_DIR="$RUNNER_TEMP/GlintConfig"
           launch() {
             echo "Launching Glint on $1"
