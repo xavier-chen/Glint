@@ -1,0 +1,114 @@
+name: Package and test installers
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Run ID of a successful Desktop builds workflow on main
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check provenance of native builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD" > "$RUNNER_TEMP/run.json"
+          jq -e '.path==".github/workflows/desktop.yml" and .head_branch=="main" and
+            .event=="workflow_dispatch" and .conclusion=="success"' "$RUNNER_TEMP/run.json"
+          sha=$(jq -r .head_sha "$RUNNER_TEMP/run.json")
+          git merge-base --is-ancestor "$sha" HEAD
+          git diff --exit-code "$sha" HEAD -- Cargo.toml Cargo.lock build.rs src ui assets plugins locales scripts/translate.py
+          echo "BUILD_REVISION=$sha" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          run-id: ${{ inputs.build }}
+          github-token: ${{ github.token }}
+          pattern: glint-*
+          path: native
+      - name: Assemble packages
+        run: |
+          set -euo pipefail
+          for platform in linux windows macos; do
+            test "$(cat native/glint-$platform/revision.txt)" = "$BUILD_REVISION"
+          done
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis desktop-file-utils xvfb xauth
+          bash packaging/linux.sh native/glint-linux dist
+          bash packaging/windows.sh native/glint-windows dist
+          cp native/glint-macos/*.dmg dist/
+          (cd dist && sha256sum Glint-* | tee SHA256SUMS)
+      - name: Install, start and remove the Linux packages
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y ./dist/*.deb
+          export GLINT_CONFIG_DIR="$RUNNER_TEMP/config"
+          mkdir -p "$GLINT_CONFIG_DIR"
+          glint --ocr-file tests/ocr-bilingual.png | tee "$RUNNER_TEMP/ocr.txt"
+          grep -Fq 'Glint OCR 2026' "$RUNNER_TEMP/ocr.txt"
+          xvfb-run -a bash -ec '
+            export GLINT_ISOLATED=1 XDG_RUNTIME_DIR=$(mktemp -d)
+            glint --settings &
+            pid=$!
+            sleep 4
+            kill -0 "$pid"
+            glint --quit
+            wait "$pid"
+          '
+          sudo apt-get remove -y glint
+          test ! -e /usr/bin/glint
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP"
+          export HOME="$RUNNER_TEMP/user"
+          mkdir -p "$HOME"
+          bash "$RUNNER_TEMP"/Glint-*-Linux-x86_64/install.sh
+          cmp native/glint-linux/glint "$HOME/.local/share/glint/glint"
+          bash "$RUNNER_TEMP"/Glint-*-Linux-x86_64/uninstall.sh
+          test ! -e "$HOME/.local/bin/glint"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Glint-installers
+          path: dist/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  test-windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    needs: package
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Glint-installers
+          path: dist
+      - name: Install, launch and uninstall on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-Item dist/*Setup.exe).FullName
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Glint'
+          $binary = Join-Path $dir 'Glint.exe'
+          if (Test-Path $dir) { throw 'Installation directory already exists' }
+          $p = Start-Process $setup -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Setup failed ($($p.ExitCode))" }
+          Expand-Archive (Get-Item dist/*Portable.zip).FullName portable
+          if ((Get-FileHash $binary).Hash -ne (Get-FileHash portable/Glint.exe).Hash) { throw 'Installed file mismatch' }
+          $p = Start-Process $binary -ArgumentList '--settings' -PassThru
+          try {
+            if ($p.WaitForExit(5000)) { throw "Glint exited with $($p.ExitCode)" }
+          } finally {
+            if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
+          }
+          $p = Start-Process (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or (Test-Path $binary)) { throw 'Removal failed' }

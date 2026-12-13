@@ -1,0 +1,13 @@
+#!/bin/sh
+case "$1" in
+    --gnome-keys) exec /usr/bin/python3 /usr/share/glint/gnome-hotkeys.py --system ;;
+    --remove-gnome-keys) exec /usr/bin/python3 /usr/share/glint/gnome-hotkeys.py --system --remove ;;
+esac
+base="$HOME/.local/share/glint"
+if [ -x "$base/translate/bin/python" ]; then
+    export GLINT_PYTHON="$base/translate/bin/python"
+fi
+if [ -d "$base/models" ]; then
+    export GLINT_MODELS="$base/models"
+fi
+exec /usr/lib/glint/glint "$@"

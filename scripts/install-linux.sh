@@ -5,7 +5,11 @@ base="$HOME/.local/share/glint"
 bin="$HOME/.local/bin"
 apps="$HOME/.local/share/applications"
 mkdir -p "$base" "$bin" "$apps"
-install -m 755 target/release/glint "$base/glint.next"
+binary="target/release/glint"
+if [ -x ./glint ] && [ ! -f Cargo.toml ]; then
+    binary=./glint
+fi
+install -m 755 "$binary" "$base/glint.next"
 mv -f "$base/glint.next" "$base/glint"
 install -m 644 assets/glint.svg "$base/glint.svg"
 install -m 755 scripts/launch "$bin/glint"

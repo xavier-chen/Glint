@@ -1,0 +1,39 @@
+[Desktop Entry]
+Type=Application
+Name=Glint
+GenericName=Selection toolbar
+GenericName[zh_CN]=划词工具
+Comment=Copy, translate and recognize selected text
+Comment[zh_CN]=划词翻译、复制和截图识字
+Exec=/usr/bin/glint --settings
+Icon=dev.glint.Glint
+StartupWMClass=glint
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=Glint;OCR;划词;翻译;截图;
+Actions=OCR;Clipboard;Translate;Shortcuts;Quit;
+
+[Desktop Action OCR]
+Name=Screen OCR
+Name[zh_CN]=截图识字
+Exec=/usr/bin/glint --ocr
+
+[Desktop Action Clipboard]
+Name=Clipboard toolbar
+Name[zh_CN]=剪贴板工具
+Exec=/usr/bin/glint --clipboard
+
+[Desktop Action Translate]
+Name=Translate clipboard
+Name[zh_CN]=翻译剪贴板
+Exec=/usr/bin/glint --translate-clipboard
+
+[Desktop Action Shortcuts]
+Name=Enable GNOME shortcuts
+Name[zh_CN]=启用 GNOME 快捷键
+Exec=/usr/bin/glint --gnome-keys
+
+[Desktop Action Quit]
+Name=Quit Glint
+Name[zh_CN]=退出 Glint
+Exec=/usr/bin/glint --quit

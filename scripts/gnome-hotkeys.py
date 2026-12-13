@@ -8,7 +8,7 @@ main = Gio.Settings.new(schema)
 key = "custom-keybindings"
 paths = list(main.get_strv(key))
 remove = "--remove" in sys.argv
-binary = Path.home() / ".local/bin/glint"
+binary = Path("/usr/bin/glint") if "--system" in sys.argv else Path.home() / ".local/bin/glint"
 items = [
     ("ocr", "o", "Glint Screen OCR"),
     ("clipboard", "g", "Glint Clipboard toolbar"),
