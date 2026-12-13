@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/xavier-chen/Glint/releases/latest">Download</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#shortcuts">Shortcuts</a> ·
   <a href="#offline-setup">Offline setup</a> ·
@@ -25,7 +26,21 @@ Glint is a desktop tray app built with Rust and Slint. A small, frameless toolba
 
 ## Quick start
 
-Build from source with a recent stable Rust toolchain (1.95 or newer). The toolbar works without a translation service, Python environment, or OCR engine. Set up those features separately under [Offline setup](#offline-setup) or [Service options](#service-options).
+Choose a package from the [latest release](https://github.com/xavier-chen/Glint/releases/latest). Quit any running copy of Glint before installing an update.
+
+| Platform | Download 0.6.0 | First launch |
+| --- | --- | --- |
+| Linux x86-64, glibc 2.35+ | [Debian / Ubuntu](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Linux-amd64.deb) · [Portable tarball](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Linux-x86_64.tar.gz) | Open the Debian package with the system installer or extract the tarball and run `./glint`. |
+| Windows 10/11 x64 | [Setup](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Windows-x64-Portable.zip) | Run Setup or extract the ZIP and open `Glint.exe`. Both builds are unsigned. |
+| macOS 12+, Apple Silicon and Intel | [Universal DMG](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-macOS-universal.dmg) | Drag Glint into Applications. The app uses an ad-hoc signature and has no Apple notarization. |
+
+On GNOME, enable shortcuts after installing the Debian package with `glint --gnome-keys`. Use `glint --remove-gnome-keys` before uninstalling to clear them. From the extracted Linux tarball, run `bash install.sh --gnome-keys` for a user installation or `bash uninstall.sh` to remove it.
+
+The toolbar works immediately. The Debian package installs Tesseract and both language packs as dependencies. Other packages need a separate OCR engine or service. For translation, choose [offline setup](#offline-setup) or [a service](#service-options). Check the [SHA-256 file](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/SHA256SUMS) to verify your download.
+
+## Build from source
+
+Use a recent stable Rust toolchain (1.95 or newer).
 
 ```sh
 git clone https://github.com/xavier-chen/Glint.git
@@ -56,7 +71,9 @@ The installer adds a launcher for your user account. Omit `--gnome-keys` to skip
 | Windows x64 | Build with `cargo build --release --locked` in a Rust MSVC environment. Run `target\release\glint.exe`. | UI Automation reads selections. Region capture uses Windows PowerShell and Windows Forms. |
 | macOS | Install the Xcode command line tools and run `bash scripts/build-macos.sh`. Open `dist/Glint.app`. | The script signs the app locally. Grant Accessibility and Screen Recording access for selection and capture. |
 
-**Verification for 0.6.0** · Tested on Ubuntu with GNOME and XWayland. The Windows x64 build was cross-compiled with the GNU toolchain. The macOS Apple Silicon target passed `cargo check`. Native Windows and macOS sessions still need testing.
+### Building the installers
+
+The [Desktop builds](.github/workflows/desktop.yml) workflow compiles the native executables on Ubuntu, Windows, and macOS. It preserves both Mac architectures for packaging. Run [Package and test installers](.github/workflows/installers.yml) with the successful build run ID to assemble the five packages and `SHA256SUMS`. The packaging workflow signs the universal Mac app locally and tests a copy from the mounted disk image. It also checks Linux and Windows installation, startup, and removal. Release publication is a separate step.
 
 ## Your first selection
 
@@ -102,7 +119,7 @@ Install Tesseract with the English (`eng`) and Simplified Chinese (`chi_sim`) la
 
 ### English ↔ Chinese translation
 
-For a Linux installation, quit Glint from the tray first. Install `python3-venv` if needed, then run the following commands from the checkout.
+For a Linux installation, quit Glint from the tray first. Install `python3-venv` if needed. Download and extract the [source archive](https://github.com/xavier-chen/Glint/archive/refs/tags/v0.6.0.zip) or use your existing checkout, then run the following commands from the project root.
 
 ```sh
 base="$HOME/.local/share/glint"
@@ -178,3 +195,5 @@ cargo build --release --locked
 ```
 
 On Linux, `python3 tests/x11-selection.py` drives a GTK editor and Glint on an isolated X server. It needs Xvfb, xwininfo, xprop, libXtst, and Python GObject bindings for GTK 3. Browser launches are intercepted locally. Run `bash tests/offline.sh` after installing both offline components to check bilingual OCR and translation in both directions.
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
