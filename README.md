@@ -28,15 +28,15 @@ Glint is a desktop tray app built with Rust and Slint. A small, frameless toolba
 
 Choose a package from the [latest release](https://github.com/xavier-chen/Glint/releases/latest). Quit any running copy of Glint before installing an update.
 
-| Platform | Download 0.6.0 | First launch |
+| Platform | Download 0.7.0 | First launch |
 | --- | --- | --- |
-| Linux x86-64, glibc 2.35+ | [Debian / Ubuntu](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Linux-amd64.deb) · [Portable tarball](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Linux-x86_64.tar.gz) | Open the Debian package with the system installer or extract the tarball and run `./glint`. |
-| Windows 10/11 x64 | [Setup](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-Windows-x64-Portable.zip) | Run Setup or extract the ZIP and open `Glint.exe`. Both builds are unsigned. |
-| macOS 12+, Apple Silicon and Intel | [Universal DMG](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/Glint-0.6.0-macOS-universal.dmg) | Drag Glint into Applications. The app uses an ad-hoc signature and has no Apple notarization. |
+| Linux x86-64, glibc 2.35+ | [Debian / Ubuntu](https://github.com/xavier-chen/Glint/releases/download/v0.7.0/Glint-0.7.0-Linux-amd64.deb) · [Portable tarball](https://github.com/xavier-chen/Glint/releases/download/v0.7.0/Glint-0.7.0-Linux-x86_64.tar.gz) | Open the Debian package with the system installer or extract the tarball and run `./glint`. |
+| Windows 10/11 x64 | [Setup](https://github.com/xavier-chen/Glint/releases/download/v0.7.0/Glint-0.7.0-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/xavier-chen/Glint/releases/download/v0.7.0/Glint-0.7.0-Windows-x64-Portable.zip) | Run Setup or extract the ZIP and open `Glint.exe`. Both builds are unsigned. |
+| macOS 12+, Apple Silicon and Intel | [Universal DMG](https://github.com/xavier-chen/Glint/releases/download/v0.7.0/Glint-0.7.0-macOS-universal.dmg) | Drag Glint into Applications. The app uses an ad-hoc signature and has no Apple notarization. |
 
 On GNOME, enable shortcuts after installing the Debian package with `glint --gnome-keys`. Use `glint --remove-gnome-keys` before uninstalling to clear them. From the extracted Linux tarball, run `bash install.sh --gnome-keys` for a user installation or `bash uninstall.sh` to remove it.
 
-The toolbar works immediately. The Debian package installs Tesseract and both language packs as dependencies. Other packages need a separate OCR engine or service. For translation, choose [offline setup](#offline-setup) or [a service](#service-options). Check the [SHA-256 file](https://github.com/xavier-chen/Glint/releases/download/v0.6.0/SHA256SUMS) to verify your download.
+The toolbar works immediately. When you first use offline translation or screen OCR, Glint checks for the local components and offers to [install what you need](#offline-setup). You can also [choose a service](#service-options). Check the [SHA-256 file](https://github.com/xavier-chen/Glint/releases/download/v0.7.0/SHA256SUMS) to verify your download.
 
 ## Build from source
 
@@ -111,25 +111,22 @@ On GNOME, drag over the text in the system screenshot picker. Press **Enter** to
 
 ## Offline setup
 
-Glint defaults to local processing. OCR and translation are independent, so you can install either component. The source tree contains no model weights.
+Select text and choose **Translate**, or start **Screen OCR**. If a required component is missing, Glint shows the download size. Choose **Download and install** to continue. When setup completes, Glint translates the current selection or opens the region picker. You can minimize the installer or choose **Not now** to defer setup.
 
-### Screen OCR
+To prepare before going offline, open **Preferences → Translate → Offline** or **Preferences → Screen OCR → Local OCR** and choose **Check offline setup**. Both features work without a connection after installation.
 
-Install Tesseract with the English (`eng`) and Simplified Chinese (`chi_sim`) language packs. On Ubuntu, run `sudo apt install tesseract-ocr tesseract-ocr-eng tesseract-ocr-chi-sim`. Choose **Preferences → Screen OCR** to recognize English, Chinese, or both together.
+| Platform | English ↔ Simplified Chinese translation | Local OCR |
+| --- | ---: | ---: |
+| Linux x86-64 | 223 MB | 44 MB |
+| Windows x64 | 207 MB | 53 MB |
+| macOS Apple Silicon | 182 MB | Included with macOS |
+| macOS Intel | 197 MB | Included with macOS |
 
-### English ↔ Chinese translation
+Sizes are approximate first downloads, rounded up to whole megabytes. Linux and Windows share a private Python runtime between the two features. Glint installs it once in your user data directory without changing your system Python or requiring administrator access.
 
-For a Linux installation, quit Glint from the tray first. Install `python3-venv` if needed. Download and extract the [source archive](https://github.com/xavier-chen/Glint/archive/refs/tags/v0.6.0.zip) or use your existing checkout, then run the following commands from the project root.
-
-```sh
-base="$HOME/.local/share/glint"
-python3 -m venv "$base/translate"
-"$base/translate/bin/python" -m pip install -r scripts/requirements.txt
-"$base/translate/bin/python" scripts/models.py "$base/models"
-"$HOME/.local/bin/glint" --settings
-```
-
-The [model installer](scripts/models.py) downloads two Argos Translate 1.9 packages, checks each SHA-256 digest, and extracts the models with their attribution files. The [worker](scripts/translate.py) uses CTranslate2 and SentencePiece on the CPU. Once installed, translation works offline.
+- **Translation** uses two Argos Translate 1.9 models with CTranslate2 and SentencePiece. The CPU worker exits after each request.
+- **Screen OCR** uses Apple Vision in the Mac app. On Linux and Windows, Glint checks for Tesseract and the selected languages before offering its own engine with English and Simplified Chinese data.
+- **Downloads** use HTTPS and a [versioned list of file sizes and SHA-256 digests](resources/components.json). Glint verifies each file before extraction, tests the engine before activation, and can reuse verified downloads after an interruption. If setup fails, check your connection and available space, then choose **Try again**. Setup never sends your selections or screenshots.
 
 <p align="center">
   <picture>
@@ -138,7 +135,7 @@ The [model installer](scripts/models.py) downloads two Argos Translate 1.9 packa
   </picture>
 </p>
 
-For a manual installation on any platform, use the same Python requirements and model installer. Set `GLINT_PYTHON` to the environment's Python executable, `GLINT_MODELS` to the directory containing both extracted model folders, and `GLINT_TESSERACT` to the OCR executable if it is outside `PATH`. The Linux launcher detects the installation paths above automatically.
+**Existing installations** · Glint can still use a Python interpreter and models configured with `GLINT_PYTHON` and `GLINT_MODELS`, or a Tesseract executable set with `GLINT_TESSERACT`. Glint-managed packages take precedence over those paths. The Linux user launcher detects the previous installation layout automatically.
 
 ## Service options
 
@@ -186,6 +183,8 @@ On Linux, the installed launcher forwards desktop commands to the running instan
 printf 'Hello, world!\n' | "$HOME/.local/bin/glint" --translate
 ```
 
+For unattended provisioning, `glint --install-translation` and `glint --install-ocr` explicitly request the offline packages. For an isolated test with real downloads, run `bash tests/first-run.sh "$PWD/target/release/glint"` on Linux. The installer workflow also exercises both features using each packaged app.
+
 Run the Rust checks from the project root.
 
 ```sh
@@ -194,6 +193,6 @@ cargo test --release --locked
 cargo build --release --locked
 ```
 
-On Linux, `python3 tests/x11-selection.py` drives a GTK editor and Glint on an isolated X server. It needs Xvfb, xwininfo, xprop, libXtst, and Python GObject bindings for GTK 3. Browser launches are intercepted locally. Run `bash tests/offline.sh` after installing both offline components to check bilingual OCR and translation in both directions.
+On Linux, `python3 tests/x11-selection.py` drives a GTK editor and Glint on an isolated X server. It needs Xvfb, xwininfo, xprop, libXtst, and Python GObject bindings for GTK 3. Browser launches are intercepted locally. Use `bash tests/offline.sh` to check a legacy Linux installation with externally configured models.
 
 [![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
