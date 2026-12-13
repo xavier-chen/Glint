@@ -1,0 +1,62 @@
+// The header shares its row with the page's own title and actions.
+component WindowButton inherits Rectangle {
+    in property <bool> dismiss;
+    callback activate;
+    width: 32px; height: 32px;
+    border-radius: 16px;
+    background: tap.pressed ? (dismiss ? #ffd3d8 : #dcd6ff)
+        : tap.has-hover ? (dismiss ? #ffe9ec : #eae7ff) : #f3f4f9;
+    animate background { duration: 100ms; }
+    border-width: keyboard.has-focus ? 1.5px : 0px;
+    border-color: #7968df;
+    accessible-role: button;
+    accessible-label: dismiss ? @tr("Close") : @tr("Minimize");
+    accessible-action-default => { root.activate(); }
+    Image {
+        width: 17px; height: 17px;
+        source: root.dismiss ? @image-url("icons/close.svg") : @image-url("icons/minimize.svg");
+        colorize: tap.has-hover ? (root.dismiss ? #c52f47 : #5944cf) : #535771;
+    }
+    keyboard := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Space || event.text == Key.Return {
+                root.activate();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    tap := TouchArea { mouse-cursor: pointer; clicked => { root.activate(); } }
+}
+
+export component Panel inherits Window {
+    callback minimize-requested;
+    in property <length> panel-width;
+    in property <length> panel-height;
+    in property <length> header-height;
+    icon: @image-url("../assets/glint.svg");
+    no-frame: true;
+    background: transparent;
+    width: panel-width + 36px;
+    height: panel-height + 36px;
+
+    Rectangle {
+        x: 18px; y: 14px;
+        width: root.panel-width; height: root.panel-height;
+        border-radius: 20px;
+        background: white;
+        drop-shadow-blur: 18px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: #13153536;
+
+        // Put the native drag target behind the controls so clicks still work.
+        WindowMoveArea { y: 0px; height: root.header-height; }
+        @children
+        Rectangle {
+            x: parent.width - 110px; y: 0px; width: 88px; height: root.header-height;
+            Rectangle { x: 0px; width: 1px; height: 20px; background: #e6e7f0; }
+            WindowButton { x: 16px; activate => { root.minimize-requested(); } }
+            WindowButton { x: 56px; dismiss: true; activate => { root.close(); } }
+        }
+    }
+}

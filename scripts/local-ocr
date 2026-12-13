@@ -1,0 +1,5 @@
+#!/bin/sh
+root=$(dirname "$0")
+export LD_LIBRARY_PATH="$root/lib"
+export TESSDATA_PREFIX="$root/data"
+exec "$root/tesseract" "$@"

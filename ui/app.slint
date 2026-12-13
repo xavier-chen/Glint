@@ -1,0 +1,264 @@
+import { TextEdit, LineEdit, ScrollView, Palette } from "std-widgets.slint";
+import { Swatch, Label, Hint, Bar, Action, Choice, Tool, IconSwitch } from "common.slint";
+import { OrderStrip } from "order.slint";
+import { Panel } from "panel.slint";
+export { Popup, Swatch, Tool } from "common.slint";
+
+export struct Addon { title:string, enabled:bool, description:string }
+export component Settings inherits Panel {
+    title: @tr("Glint  ·  Preferences");
+    panel-width: 822px; panel-height: 578px; header-height: 92px;
+    in-out property <int> page;
+    in property <[Swatch]> themes;
+    in property <int> theme;
+    in property <bool> chinese;
+    in property <int> mode;
+    in property <[Tool]> order;
+    callback move-button(int, int);
+    in property <bool> google-enabled;
+    in property <bool> link-enabled;
+    in-out property <bool> link-preview;
+    in property <int> duration;
+    in property <int> service;
+    in property <int> target;
+    in property <int> ocr-language;
+    in property <bool> cloud;
+    in property <bool> paused;
+    in property <[string]> languages;
+    in property <[string]> services;
+    in property <[Addon]> addons;
+    in-out property <string> url;
+    in-out property <string> model;
+    in-out property <string> secret;
+    in-out property <string> ocr-secret;
+    in property <string> notice;
+    in property <string> shortcuts;
+    in property <[string]> ocr-keys;
+    in property <string> ocr-hint;
+    callback set-option(string,int);
+    callback command(string);
+    minimize-requested => { root.command("minimize-settings"); }
+    property <Swatch> colors: themes[theme];
+    init => { Palette.color-scheme = ColorScheme.light; }
+    Rectangle {
+        x: 0px; width: 184px; height: 100%; background: #f6f7fc;
+        border-top-left-radius: 20px; border-bottom-left-radius: 20px;
+        Image {x: 23px; y: 28px; width: 36px; height: 36px; source: @image-url("../assets/glint.svg");}
+        Label {x: 69px; y: 26px; height: 39px; text: "Glint"; font-size: 24px; font-weight: 750; letter-spacing: -0.5px;}
+        for item[i] in [{text:@tr("Toolbar"),icon:@image-url("icons/theme.svg")},{text:@tr("Translate"),icon:@image-url("icons/translate.svg")},{text:@tr("Screen OCR"),icon:@image-url("icons/ocr.svg")},{text:@tr("Plugins"),icon:@image-url("icons/plugins.svg")},{text:@tr("Shortcuts"),icon:@image-url("icons/gear.svg")}]: Rectangle {
+            x: 13px; y: 98px + i * 48px; width: 158px; height: 41px;
+            background: i == root.page ? #e9e6ff : hit.has-hover ? #efeff8 : transparent; border-radius: 10px;
+            Image {x: 14px; width: 19px; height: 19px; source: item.icon; colorize: i == root.page ? #6049dc : #747991;}
+            Label {x: 46px; text: item.text; font-size: 14px; color: i == root.page ? #563ed0 : #55596f; font-weight: i == root.page ? 650 : 500;}
+            hit := TouchArea {mouse-cursor: pointer; clicked => { root.page = i; root.command("reload"); } }
+        }
+        Hint { x: 22px; y: 391px; height: 20px; text: @tr("Language"); font-size: 12px; }
+        Choice {
+            x: 14px; y: 417px; width: 156px; height: 38px; choices: ["English","中文"];
+            current: root.chinese ? 1 : 0;
+            pick(i) => { root.set-option("ui-language", i); }
+        }
+        Rectangle {x: 22px; y: 474px; height: 1px; width: 140px; background: #e3e4ef;}
+        Rectangle {
+            x: 16px; y: 487px; height: 40px; width: 152px; border-radius: 8px;
+            background: status.has-hover ? #ebedf7 : transparent;
+            Rectangle {x: 12px; width: 8px; height: 8px; border-radius: 4px; background: root.paused ? #d79124 : #19b88e;}
+            Label {x: 31px; font-size: 13px; text: root.paused ? @tr("Paused") : @tr("Active");}
+            Hint {x: root.chinese ? 112px : 98px; font-size: 12px; text: root.paused ? @tr("Resume") : @tr("Pause");}
+            status := TouchArea { mouse-cursor: pointer; clicked => {root.command("pause");} }
+        }
+        Hint { x: 28px; y: 532px; height: 19px; text: "Glint   0.5.0"; font-size: 12px; }
+    }
+    Rectangle {
+        x: 216px; width: 574px; height: 100%;
+        Label {
+            x: 0px; y: 26px; height: 38px; font-size: 23px; font-weight: 700;
+            text: [@tr("Selection bar"),@tr("Translate"),@tr("Screen OCR"),@tr("Plugins"),@tr("Shortcuts")][root.page];
+        }
+        if root.page == 0: Rectangle {
+            Choice {x: 194px; y: 28px; width: 148px; height: 37px; choices: [@tr("Text"),@tr("Link")];
+                current: root.link-preview ? 1 : 0; pick(i) => {root.link-preview = i == 1;}
+            }
+            Action {y: 28px; x: 354px; width: 123px; title: @tr("Try toolbar"); symbol: @image-url("icons/pen.svg"); click => {root.command("try");}}
+            preview := Rectangle {
+                y: 82px; height: 148px; border-radius: 18px; clip: true;
+                background: @linear-gradient(117deg, root.colors.field, root.colors.end);
+                for n in 8: Rectangle {
+                    x: -200px - n*10px; y: 68px + n*9px; width: 550px + n*28px; height: 350px;
+                    border-radius: 170px; border-color: #ffffff70; border-width: 1px;
+                }
+                for n in 9: Rectangle {
+                    x: 365px + n*10px; y: -245px - n*9px; width: 452px; height: 354px;
+                    border-radius: 175px; border-color: #ffffff75; border-width: 1px;
+                }
+                Bar {y: 58px - self.height/2; preview: true; chinese: root.chinese; order: root.order; mode: root.mode; show-google: root.google-enabled; show-link: root.link-enabled && root.link-preview; palette: root.colors; act(i) => {root.command("try");}}
+                Rectangle {
+                    width: 160px; height: 27px; y: 99px; border-radius: 4px; background: #ffffff92;
+                    Label {text: root.link-preview ? "www.example.com" : @tr("Select some text"); font-size: 15px; color: #30324e; horizontal-alignment: center;}
+                    for i in 2: Rectangle {x: i == 0 ? -1px : parent.width - 1px; width: 2px; height: 100%; background: #6754e6;
+                        Rectangle {y: i == 0 ? -4px : 24px; width: 7px; height: 7px; border-radius: 4px; background: #6754e6;}
+                    }
+                }
+            }
+            Label {x:0px; y: 244px; height: 22px; text: @tr("Theme"); font-weight: 600;}
+            HorizontalLayout {
+                y: 272px; height: 62px; spacing: 6px;
+                for sw[i] in root.themes: Rectangle {
+                    horizontal-stretch: 1;
+                    property <bool> chosen: i == root.theme;
+                    border-width: chosen ? 1.5px : 1px; border-radius: 11px;
+                    border-color: chosen ? #7863ef : tap.has-hover ? #b5a8fa : #e6e7f0;
+                    background: chosen ? #f6f4ff : tap.has-hover ? #faf9ff : white;
+                    accessible-role: button; accessible-label: sw.name;
+                    accessible-action-default => {root.set-option("theme",i);}
+                    Rectangle {
+                        y: 7px; width: 27px; height: 27px; border-radius: 14px;
+                        background: @linear-gradient(130deg, sw.bar 49%, sw.accent 50%);
+                        border-width: 1px; border-color: #00000018;
+                        if parent.chosen: Rectangle {
+                            x: 17px; y: 15px; width: 15px; height: 15px;
+                            border-radius: 8px; border-width: 1.5px; border-color: white; background: #6753e7;
+                            Image {source: @image-url("icons/check.svg"); width: 10px; height: 10px; colorize: white;}
+                        }
+                    }
+                    Label {
+                        y: 36px; height: 21px; text: sw.name; font-size: 13px;
+                        font-weight: parent.chosen ? 650 : 500;
+                        color: parent.chosen ? #5941cc : #494c65;
+                    }
+                    tap := TouchArea { mouse-cursor:pointer; clicked => {root.set-option("theme",i);} }
+                }
+            }
+            IconSwitch {
+                x: 0px; y: 349px; width: 130px; checked: root.mode == 0;
+                toggle => { root.set-option("icons-only", root.mode == 0 ? 0 : 1); }
+            }
+            if root.mode != 0: Choice {
+                x: 291px; y: 349px; width: 283px; height: 40px; choices: [@tr("Side by side"),@tr("Stacked")];
+                current: root.mode - 1; pick(i) => { root.set-option("mode",i + 1); }
+            }
+            OrderStrip {
+                y: 420px; order: root.order; google-enabled: root.google-enabled; link-enabled: root.link-enabled;
+                reorder(from, to) => { root.move-button(from, to); }
+                reset => { root.command("reset-order"); }
+            }
+            Label {x:0px; y: 506px; height: 40px; text: @tr("Auto-hide"); font-weight: 600;}
+            Choice {x: 291px; y: 506px; height: 40px; width: 283px; choices: [@tr("3 sec"),@tr("6 sec"),@tr("12 sec")];current:root.duration;pick(i)=>{root.set-option("duration",i);}}
+        }
+        if root.page == 1: Rectangle {
+            Label {x:0px; y: 83px; height: 22px; text:@tr("Translation service"); font-weight: 600;}
+            Choice {y: 116px; choices: root.services; current:root.service; pick(i)=>{root.set-option("service",i);}}
+            Label {x:0px; y: 183px; height: 22px; text:@tr("Target language"); font-weight: 600;}
+            Choice {y: 215px; choices: root.languages; current:root.target; pick(i)=>{root.set-option("target",i);}}
+            if root.service == 0: Rectangle {
+                y: 280px; height: 118px; background:#f5f5fb; border-radius: 12px;
+                Label {x: 18px; y: 14px; height: 25px; text: @tr("Offline English and Chinese"); font-weight: 600;}
+                Hint {x: 18px; y: 43px; height: 58px; text: @tr("Models run locally and unload when the translation finishes.\nAuto selects English or Chinese based on the source text.");}
+            }
+            if root.service >= 2: Label {x:0px; y: 279px; height: 34px; text: @tr("Endpoint URL");}
+            if root.service >= 2: LineEdit {x: 122px; y:279px; width:452px; text <=> root.url; edited(text)=>{root.command("fields");} }
+            if root.service >= 3: Label {x:0px; y: 331px; height:34px; text: @tr("Model");}
+            if root.service >= 3: LineEdit {x:122px; y:331px; width:452px; text <=> root.model; edited(text)=>{root.command("fields");} }
+            if root.service > 0 && root.service != 3: Label {x:0px; y:383px; height:34px; text: @tr("API key");}
+            if root.service > 0 && root.service != 3: LineEdit {x:122px;y:383px; width:452px; input-type:password; text <=> root.secret; edited(text)=>{root.command("fields");} }
+            if root.service > 0: Hint {x:0px; y:431px; height:43px; text:@tr("Translate sends text to this service. Keys are stored locally in plain text.");}
+            Action {x:0px; y:493px; width:150px; title:@tr("Open translator"); solid:true; symbol:@image-url("icons/translate.svg");click=>{root.command("work");}}
+        }
+        if root.page == 2: Rectangle {
+            Rectangle {
+                y: 84px; height: 120px; border-radius: 16px;
+                background: @linear-gradient(112deg, #efedff, #edf6ff);
+                Label {x: 20px; y: 14px; height: 23px; text: @tr("Capture shortcut"); font-weight: 650; color: #464165;}
+                HorizontalLayout {
+                    x: 20px; y: 45px; height: 34px; spacing: 7px; alignment: start;
+                    for key[i] in root.ocr-keys: Rectangle {
+                        width: (i == 0 ? 0px : 21px) + (key == "O" ? 35px : 51px);
+                        if i > 0: Label { x: 0px; width: 14px; text: "+"; horizontal-alignment: center; color: #716c9c; }
+                        Rectangle {
+                            x: i == 0 ? 0px : 21px; width: key == "O" ? 35px : 51px;
+                            background: white; border-radius: 8px; border-width: 1px; border-color: #d8d6ef;
+                            drop-shadow-blur: 1px; drop-shadow-offset-y: 2px; drop-shadow-color: #52498b33;
+                            Label {text: key; color: #493b95; font-weight: 650; font-size: 15px;}
+                        }
+                    }
+                }
+                Action {x: 402px; y: 40px; width: 152px; title:@tr("Capture region"); symbol:@image-url("icons/ocr.svg"); solid:true; click=>{root.command("ocr");}}
+                Hint {x: 20px; y: 87px; height: 22px; text: root.ocr-hint; color: #595d7b;}
+            }
+            Label {x:0px; y:228px; height:22px; text:@tr("OCR engine");font-weight:600;}
+            Choice {y:260px; choices:[@tr("Local  ·  Tesseract"),@tr("Cloud  ·  OCR.Space")];current:root.cloud ? 1 : 0;pick(i)=>{root.set-option("cloud",i);}}
+            Label {x:0px; y:324px; height:22px; text:@tr("Recognition language");font-weight:600;}
+            Choice {y:356px;choices:[root.cloud ? @tr("Auto") : @tr("Chinese + English"),@tr("Chinese"),@tr("English")]; current:root.ocr-language;pick(i)=>{root.set-option("ocr-lang",i);}}
+            if root.cloud: Label {x:0px; y:423px; height:34px; text:@tr("API key");}
+            if root.cloud: LineEdit {x:122px; y:423px; width:452px; input-type:password; text <=> root.ocr-secret; edited(text)=>{root.command("fields");} }
+            Hint {x:0px; y:root.cloud ? 465px : 414px; height:58px;
+                text:root.cloud ? @tr("OCR.Space receives the selected region. Keys are stored locally in plain text.") : @tr("OCR runs locally. Edit, copy or translate the result in the workspace.");}
+        }
+        if root.page == 3: Rectangle {
+            Hint {x:0px; y:77px; height:43px; text:@tr("Search and Open link use your browser only when you click them.");}
+            ScrollView {y:135px;height:326px;
+                VerticalLayout {spacing:8px;
+                    for p[i] in root.addons: Rectangle {
+                        height:56px; background:#f6f7fb; border-radius:11px;
+                        Label {x:17px; width:228px; overflow:elide; text:p.title; font-weight:550;}
+                        Hint {x:256px; text:p.description;}
+                        Action { x:444px; width:104px; title:p.enabled ? @tr("On") : @tr("Off"); solid:p.enabled; click=>{root.set-option("plugin",i);} }
+                    }
+                    Rectangle {vertical-stretch:1;}
+                }
+            }
+            Action {x:0px; y:491px;width:146px; title:@tr("Open folder");click=>{root.command("folder");}}
+            Action {x:160px;y:491px;title:@tr("Reload"); click=>{root.command("refresh");}}
+        }
+        if root.page == 4: Rectangle {
+            Label {x:0px; y:92px; height:28px; text:@tr("Start with a selection"); font-size:17px; font-weight:600;}
+            Hint {x:0px; y:127px; height:63px; text:@tr("Select text to show the toolbar. If an app does not expose its selection,\ncopy the text and use the clipboard shortcut instead.");}
+            Rectangle {y:218px; height:144px; background:#f5f5fb; border-radius:13px;
+                Label {x:20px; y:12px; height:120px; text:root.shortcuts;}
+            }
+            Action {x:0px; y:392px; width:147px; title:@tr("Clipboard"); click=>{root.command("clipboard");}}
+            Action {y:392px; x:163px; width:147px; title:@tr("Screen OCR"); click=>{root.command("ocr");}}
+            Action {y:392px; x:326px; width:147px; title:@tr("Config folder"); click=>{root.command("config");}}
+            Hint {x:0px; y:462px; height:57px; text:@tr("Close this window to leave Glint running in the tray. Pause or quit from its menu.\nGlint keeps no text history. Your system may save screenshots.");}
+        }
+        Hint {x:0px; y:546px;height:24px; text:root.notice; color:#6554bf;}
+    }
+}
+export component Work inherits Panel {
+    title: @tr("Glint  ·  Workspace");
+    panel-width: 538px; panel-height: 484px; header-height: 74px;
+    in-out property <string> source-text;
+    in-out property <string> output;
+    in property <string> heading;
+    in property <string> note;
+    in property <string> provider;
+    in property <string> language;
+    in property <bool> busy;
+    in property <bool> more;
+    in property <[string]> actions;
+    callback run(string);
+    minimize-requested => { root.run("minimize-work"); }
+    callback plugin(int);
+    init => {Palette.color-scheme = ColorScheme.light;}
+    Image {x:24px;y:23px;width:28px;height:28px; source:@image-url("../assets/glint.svg");}
+    Label {x:64px;y:20px;width:230px;height:34px; font-size:18px; font-weight:650; text:root.heading; overflow:elide;}
+    Action { x:304px; y:18px; width:106px; title:@tr("Settings"); symbol:@image-url("icons/gear.svg");click=>{root.run("settings");} }
+    public function select-source() { editor.focus(); editor.select-all(); }
+    editor := TextEdit {x:24px;y:72px;width:490px;height:120px; font-size:16px; text <=> root.source-text; placeholder-text:@tr("Type or paste text"); wrap: word-wrap;}
+    if !root.more: Rectangle {
+        Action {x:24px;y:206px;width:146px;title:root.provider;click=>{root.run("provider");}}
+        Action {x:180px;y:206px;width:128px;title:root.language;click=>{root.run("language");}}
+        Action {x:390px;y:206px;width:124px;title:root.busy ? @tr("Working…") : @tr("Translate"); active: !root.busy; solid:true;symbol:@image-url("icons/translate.svg");click=>{root.run("translate");}}
+        TextEdit {x:24px;y:260px;width:490px;height:146px; font-size:16px; text <=> root.output; placeholder-text:@tr("Translation or result"); wrap: word-wrap;}
+    }
+    if root.more: ScrollView {
+        x:24px;y:208px;width:490px;height:197px;
+        VerticalLayout {spacing:6px;
+            for p[i] in root.actions: Action {width:480px; title:p; click=>{root.plugin(i);}}
+            Rectangle {vertical-stretch:1;}
+        }
+    }
+    if root.note != "": Hint { x:24px;y:416px; width: 244px; height:51px; text:root.note; wrap: word-wrap; color:#6554bf; }
+    Action {x:273px;y:424px;width:111px;title:@tr("Copy source");click=>{root.run("copy");}}
+    Action {x:394px;y:424px;width:120px;title:root.more ? @tr("Translator") : @tr("Copy result");solid:true;click=>{root.run(root.more ? "back" : "result");}}
+}

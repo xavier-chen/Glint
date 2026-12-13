@@ -1,0 +1,497 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "12 sec"
+msgstr "12 秒"
+
+msgid "3 sec"
+msgstr "3 秒"
+
+msgid "6 sec"
+msgstr "6 秒"
+
+msgid "API key"
+msgstr "API 密钥"
+
+msgid "Active"
+msgstr "划词已开启"
+
+msgid "Add a DeepL API key in settings."
+msgstr "请在翻译设置中填写 DeepL 密钥"
+
+msgid "Add an OCR.Space key in settings."
+msgstr "请先在截图识字设置中填写 OCR.Space 密钥"
+
+msgid "Almond"
+msgstr "杏仁"
+
+msgid "Amber"
+msgstr "琥珀"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Auto (EN/ZH)"
+msgstr "中英互译"
+
+msgid "Auto-hide"
+msgstr "自动隐藏"
+
+msgid "Baidu Search"
+msgstr "百度搜索"
+
+msgid "Bing Search"
+msgstr "必应搜索"
+
+msgid "Blush"
+msgstr "樱雪"
+
+msgid "Browser opened"
+msgstr "已打开浏览器"
+
+msgid "Button order"
+msgstr "按钮顺序"
+
+msgid "Cannot save preferences. Check folder permissions."
+msgstr "保存失败，请检查配置目录权限"
+
+msgid "Capture region"
+msgstr "开始截图识字"
+
+msgid "Capture shortcut"
+msgstr "截图快捷键"
+
+msgid "Check Tesseract and its language packs."
+msgstr "无法识别图片，请检查 Tesseract 和对应语言包"
+
+msgid "Chinese"
+msgstr "简体中文"
+
+msgid "Chinese + English"
+msgstr "简体中文 + 英文"
+
+msgid "Choose another service to translate beyond English and Chinese."
+msgstr "离线模型支持中英互译，其他语种请先切换服务"
+
+msgid "Clipboard"
+msgstr "剪贴板工具"
+
+msgid "Clipboard is empty"
+msgstr "剪贴板中没有文字"
+
+msgid "Clipboard toolbar    Ctrl+Alt+G"
+msgstr "剪贴板工具    Ctrl+Alt+G"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Close this window to leave Glint running in the tray. Pause or quit from its menu.\nGlint keeps no text history. Your system may save screenshots."
+msgstr "关闭设置后，Glint 仍在托盘运行。你可以从托盘菜单暂停或退出。\nGlint 不保存处理历史。使用系统截图时，系统可能会保存截图。"
+
+msgid "Cloud  ·  OCR.Space"
+msgstr "云端  ·  OCR.Space"
+
+msgid "Config folder"
+msgstr "打开配置目录"
+
+msgid "Connection failed. Check the URL and network."
+msgstr "连接失败，请检查地址、网络和服务状态"
+
+msgid "Copied to clipboard"
+msgstr "已复制到剪贴板"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copy failed"
+msgstr "复制失败"
+
+msgid "Copy result"
+msgstr "复制结果"
+
+msgid "Copy source"
+msgstr "复制原文"
+
+msgid "Could not capture the screen. {e}"
+msgstr "无法调用系统截图工具，{e}"
+
+msgid "Could not open the browser."
+msgstr "无法启动浏览器"
+
+msgid "Could not read the screenshot."
+msgstr "无法读取截图"
+
+msgid "Could not start screen capture."
+msgstr "无法启动 Windows 截图"
+
+msgid "Ctrl + Alt + O          Capture text\n\nCtrl + Alt + G          Clipboard toolbar\n\nCtrl + Alt + Y          Translate clipboard"
+msgstr "Ctrl + Alt + O          截图识字\n\nCtrl + Alt + G          剪贴板工具\n\nCtrl + Alt + Y          翻译剪贴板"
+
+msgid "Ctrl + Alt + O          Read text from the screen\n\nCtrl + Alt + G          Show the clipboard toolbar\n\nCtrl + Alt + Y          Translate clipboard text"
+msgstr "Ctrl + Alt + O          框选截图，识别文字\n\nCtrl + Alt + G          打开剪贴板工具栏\n\nCtrl + Alt + Y          翻译剪贴板文字"
+
+msgid "Drag to reorder"
+msgstr "左右拖动调整"
+
+msgid "Drag to select a region and release to read its text."
+msgstr "拖动鼠标框选要识别的文字，松开后开始识别。"
+
+msgid "DuckDuckGo Search"
+msgstr "DuckDuckGo 搜索"
+
+msgid "Dusk"
+msgstr "夜幕"
+
+msgid "Endpoint URL"
+msgstr "完整接口地址"
+
+msgid "English"
+msgstr "英语"
+
+msgid "English ↔ Chinese"
+msgstr "中英互译"
+
+msgid "Enter a cloud API key or use local OCR."
+msgstr "请填写云端识别密钥或选择本机识别"
+
+msgid "Enter some text first."
+msgstr "请先输入文字"
+
+msgid "Format JSON"
+msgstr "格式化 JSON"
+
+msgid "French"
+msgstr "法语"
+
+msgid "Glint  ·  Preferences"
+msgstr "Glint  ·  偏好设置"
+
+msgid "Glint  ·  Workspace"
+msgstr "Glint  ·  文字工作台"
+
+msgid "Glint · Preferences"
+msgstr "Glint · 偏好设置"
+
+msgid "Glint · Selection"
+msgstr "Glint · 划词"
+
+msgid "Glint · Selection toolbar"
+msgstr "Glint · 划词工具"
+
+msgid "Google Search"
+msgstr "谷歌搜索"
+
+msgid "HTTP {n}. Check the URL, quota and API key."
+msgstr "服务返回 HTTP {n}，请检查服务地址、配额和密钥"
+
+msgid "Icons only"
+msgstr "仅显示图标"
+
+msgid "Install the offline models or choose another service."
+msgstr "离线翻译模型不可用，请安装模型或切换翻译服务"
+
+msgid "Invalid URL template."
+msgstr "网址模板无效"
+
+msgid "Invalid plugin configuration."
+msgstr "插件配置无效"
+
+msgid "Invalid screenshot path."
+msgstr "截图路径无效"
+
+msgid "Jade"
+msgstr "青瓷"
+
+msgid "Japanese"
+msgstr "日语"
+
+msgid "Korean"
+msgstr "韩语"
+
+msgid "Language"
+msgstr "界面语言"
+
+msgid "Link"
+msgstr "网址"
+
+msgid "Local  ·  Tesseract"
+msgstr "本机  ·  Tesseract"
+
+msgid "Lowercase"
+msgstr "转换为小写"
+
+msgid "Minimize"
+msgstr "最小化"
+
+msgid "Model"
+msgstr "模型名称"
+
+msgid "Models run locally and unload when the translation finishes.\nAuto selects English or Chinese based on the source text."
+msgstr "翻译时才加载模型，完成后释放内存。原文只在本机处理。\n中英互译会根据选区内容自动选择翻译方向。"
+
+msgid "Moon"
+msgstr "月白"
+
+msgid "More"
+msgstr "更多"
+
+msgid "More actions"
+msgstr "更多操作"
+
+msgid "More · Local"
+msgstr "更多 · 本地处理"
+
+msgid "More · Web"
+msgstr "更多 · 打开网址"
+
+msgid "Move with ← → and press Space to finish"
+msgstr "← → 移动，空格完成"
+
+msgid "No image returned."
+msgstr "没有图像"
+
+msgid "No screenshot returned."
+msgstr "没有返回截图"
+
+msgid "No text found. Zoom in or select a smaller area."
+msgstr "未识别到文字，请放大文字或缩小选区后重试"
+
+msgid "No text returned. Check the API key, image size and language."
+msgstr "云端未返回文字，请检查密钥、图片大小或语言"
+
+msgid "No translation returned. Check the endpoint."
+msgstr "服务没有返回译文，请检查接口设置"
+
+msgid "Normalize spaces"
+msgstr "整理空格"
+
+msgid "Nothing to copy"
+msgstr "没有可复制的文字"
+
+msgid "OCR engine"
+msgstr "识别服务"
+
+msgid "OCR runs locally. Edit, copy or translate the result in the workspace."
+msgstr "截图仅在本机识别。识别完成后，可在文字工作台编辑、复制或翻译。"
+
+msgid "OCR.Space receives the selected region. Keys are stored locally in plain text."
+msgstr "选取的截图会发送至 OCR.Space。密钥保存在本机配置目录。"
+
+msgid "Off"
+msgstr "已关闭"
+
+msgid "Offline"
+msgstr "离线中英"
+
+msgid "Offline English and Chinese"
+msgstr "中英离线模型"
+
+msgid "Offline mode supports English and Chinese only."
+msgstr "离线模型仅支持中英互译，请切换翻译服务或目标语言"
+
+msgid "On"
+msgstr "已开启"
+
+msgid "Open folder"
+msgstr "打开插件目录"
+
+msgid "Open link"
+msgstr "打开链接"
+
+msgid "Open translator"
+msgstr "打开翻译窗口"
+
+msgid "OpenAI API"
+msgstr "OpenAI 兼容"
+
+msgid "Orbit"
+msgstr "星河"
+
+msgid "Over 5 MB. Select a smaller area."
+msgstr "截图超过 5 MB，请缩小选区"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Paste is unavailable here. Use Ctrl+V."
+msgstr "当前应用未开放粘贴，请使用 Ctrl+V"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Pause / Resume"
+msgstr "暂停 / 恢复划词"
+
+msgid "Paused"
+msgstr "划词已暂停"
+
+msgid "Plugins"
+msgstr "插件"
+
+msgid "Plugins reloaded"
+msgstr "已刷新插件列表"
+
+msgid "Quit Glint"
+msgstr "退出 Glint"
+
+msgid "Reading text…"
+msgstr "正在识别文字…"
+
+msgid "Recognition language"
+msgstr "识别语言"
+
+msgid "Reload"
+msgstr "刷新插件"
+
+msgid "Reset"
+msgstr "恢复默认"
+
+msgid "Reset button order"
+msgstr "恢复默认顺序"
+
+msgid "Resume"
+msgstr "开启"
+
+msgid "Screen OCR"
+msgstr "截图识字"
+
+msgid "Screen OCR       Ctrl+Alt+O"
+msgstr "截图识字       Ctrl+Alt+O"
+
+msgid "Search and Open link use your browser only when you click them."
+msgstr "搜索和打开链接可以直接在工具栏使用。只有点击后才会交给浏览器。"
+
+msgid "Select a complete URL."
+msgstr "请选中一个完整的网址"
+
+msgid "Select a region. Press Enter to capture or Esc to cancel."
+msgstr "框选要识别的文字，按 Enter 确认，按 Esc 取消。"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Select all is unavailable here. Use Ctrl+A."
+msgstr "当前应用未开放全选，请使用 Ctrl+A"
+
+msgid "Select some text"
+msgstr "选中文字，即可操作"
+
+msgid "Select some text first."
+msgstr "请先选中文字"
+
+msgid "Select text to show the toolbar. If an app does not expose its selection,\ncopy the text and use the clipboard shortcut instead."
+msgstr "用鼠标选中文字，稍候即可使用划词工具栏。\n如果当前应用没有提供选区，可先复制文字，再使用剪贴板工具。"
+
+msgid "Select with ← → and press Space to move"
+msgstr "← → 选择，空格开始移动"
+
+msgid "Selection bar"
+msgstr "划词工具栏"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Shortcuts"
+msgstr "使用与快捷键"
+
+msgid "Side by side"
+msgstr "图文并排"
+
+msgid "Sky"
+msgstr "晴空"
+
+msgid "Stacked"
+msgstr "上图下文"
+
+msgid "Start with a selection"
+msgstr "从选中文字开始"
+
+msgid "Target language"
+msgstr "目标语言"
+
+msgid "Teal"
+msgstr "松石"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "The selection is not valid JSON."
+msgstr "选中的内容不是有效的 JSON"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "This plugin has no web action."
+msgstr "这个插件没有网页操作"
+
+msgid "Toolbar"
+msgstr "工具栏"
+
+msgid "Toolbar preview"
+msgstr "工具栏试用"
+
+msgid "Toolbar · Google"
+msgstr "工具栏 · Google"
+
+msgid "Toolbar · Links only"
+msgstr "工具栏 · 仅限网址"
+
+msgid "Translate"
+msgstr "翻译"
+
+msgid "Translate clipboard"
+msgstr "剪贴板翻译"
+
+msgid "Translate clipboard    Ctrl+Alt+Y"
+msgstr "剪贴板翻译    Ctrl+Alt+Y"
+
+msgid "Translate sends text to this service. Keys are stored locally in plain text."
+msgstr "点击翻译时会将文字发送至所选服务。密钥保存在本机配置目录。"
+
+msgid "Translate up to 10,000 characters at a time."
+msgstr "一次最多翻译 10,000 个字符"
+
+msgid "Translation complete"
+msgstr "翻译完成"
+
+msgid "Translation or result"
+msgstr "译文或处理结果"
+
+msgid "Translation service"
+msgstr "翻译服务"
+
+msgid "Translator"
+msgstr "翻译窗口"
+
+msgid "Try toolbar"
+msgstr "试用工具栏"
+
+msgid "Type or paste text"
+msgstr "输入或粘贴原文"
+
+msgid "Unexpected response from the service."
+msgstr "服务返回了无法解析的内容"
+
+msgid "Uppercase"
+msgstr "转换为大写"
+
+msgid "Use HTTPS or a loopback address."
+msgstr "请使用 HTTPS 或本机回环地址"
+
+msgid "Use HTTPS without login details."
+msgstr "网址模板需要使用 HTTPS 且不含登录信息"
+
+msgid "Using {}"
+msgstr "正在使用 {}"
+
+msgid "Working…"
+msgstr "处理中…"
+
+msgid "Workspace"
+msgstr "文字工作台"
+
+msgid "⌘ + Shift + O          Capture text\n\n⌘ + Shift + G          Clipboard toolbar\n\n⌘ + Shift + Y          Translate clipboard"
+msgstr "⌘ + Shift + O          截图识字\n\n⌘ + Shift + G          剪贴板工具\n\n⌘ + Shift + Y          翻译剪贴板"

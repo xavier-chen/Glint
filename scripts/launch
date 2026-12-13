@@ -1,0 +1,12 @@
+#!/bin/sh
+base="$HOME/.local/share/glint"
+if [ -x "$base/translate/bin/python" ]; then
+    export GLINT_PYTHON="$base/translate/bin/python"
+fi
+if [ -d "$base/models" ]; then
+    export GLINT_MODELS="$base/models"
+fi
+if [ -x "$base/ocr/engine" ]; then
+    export GLINT_TESSERACT="$base/ocr/engine"
+fi
+exec "$base/glint" "$@"

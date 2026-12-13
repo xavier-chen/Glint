@@ -1,0 +1,5 @@
+{
+  "name": "Baidu Search",
+  "action": "url",
+  "url": "https://www.baidu.com/s?wd={text}"
+}

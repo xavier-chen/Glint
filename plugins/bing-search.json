@@ -1,0 +1,5 @@
+{
+  "name": "Bing Search",
+  "action": "url",
+  "url": "https://www.bing.com/search?q={text}"
+}

@@ -1,0 +1,13 @@
+/target/
+/dist/
+/.tools/
+/.venv/
+__pycache__/
+*.pyc
+*.log
+*.argosmodel
+.env
+.env.*
+keys.json
+config.json
+.DS_Store

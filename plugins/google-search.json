@@ -1,0 +1,5 @@
+{
+  "name": "Google Search",
+  "action": "url",
+  "url": "https://www.google.com/search?q={text}"
+}

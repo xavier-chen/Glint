@@ -1,0 +1,5 @@
+{
+  "name": "DuckDuckGo Search",
+  "action": "url",
+  "url": "https://duckduckgo.com/?q={text}"
+}

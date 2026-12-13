@@ -1,0 +1,179 @@
+export struct Swatch { name: string, ink: color, soft: color, bar: color, accent: color, edge: color, field: color, end: color }
+export component Label inherits Text {
+    color: #23263a;
+    font-size: 14px;
+    vertical-alignment: center;
+}
+export component Hint inherits Label {
+    font-size: 13px;
+    color: #72758d;
+}
+export component Action inherits Rectangle {
+    in property <string> title;
+    in property <bool> solid: false;
+    in property <bool> active: true;
+    in property <image> symbol;
+    callback click;
+    width: 120px; height: 37px; border-radius: 9px;
+    background: solid ? (tap.has-hover ? #5642d9 : #6753e7) : (tap.has-hover ? #ece9ff : #f3f4f9);
+    opacity: active ? 1 : 0.55;
+    accessible-role: button; accessible-label: title;
+    HorizontalLayout {
+        alignment: center; spacing: 7px;
+        if root.symbol.width > 0: Rectangle {
+            width: 17px;
+            Image {source: root.symbol; width: 17px; height:17px; colorize: root.solid ? white : #6350d9;}
+        }
+        Label {text: root.title; color: root.solid ? white : #443f69; font-weight: 600; font-size: 13px;}
+    }
+    tap := TouchArea { enabled: root.active; mouse-cursor: pointer; clicked => {root.click();} }
+}
+export component Choice inherits Rectangle {
+    in property <[string]> choices;
+    in property <int> current;
+    callback pick(int);
+    height: 42px;
+    background: #f2f3f8; border-radius: 11px;
+    HorizontalLayout {
+        padding: 4px; spacing: 3px;
+        for s[i] in root.choices: Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 8px;
+            background: i == root.current ? white : hover.has-hover ? #eae9f9 : transparent;
+            border-width: i == root.current ? 1px : 0px; border-color: #e1e2ed;
+            Label { horizontal-alignment: center; text: s; font-size: 13px;
+                color: i == root.current ? #5741d5 : #636680; font-weight: i == root.current ? 650 : 400; }
+            hover := TouchArea {mouse-cursor: pointer; clicked => {root.pick(i);} }
+        }
+    }
+}
+export enum Tool { copy, paste, select-all, translate, google, link, more }
+
+export component IconSwitch inherits Rectangle {
+    in property <bool> checked;
+    callback toggle;
+    height: 40px;
+    accessible-role: switch;
+    accessible-label: @tr("Icons only");
+    accessible-checked: checked;
+    accessible-action-default => { root.toggle(); }
+    Label { x: 0px; text: @tr("Icons only"); font-weight: 600; }
+    Rectangle {
+        x: parent.width - 42px; width: 42px; height: 24px; border-radius: 12px;
+        background: root.checked ? (tap.has-hover ? #5944cf : #6753e7) : (tap.has-hover ? #b4b6ca : #c5c7d6);
+        animate background { duration: 120ms; }
+        Rectangle {
+            x: root.checked ? 21px : 3px; width: 18px; height: 18px; border-radius: 9px; background: white;
+            animate x { duration: 125ms; easing: ease-out; }
+        }
+        if keys.has-focus: Rectangle {
+            width: 48px; height: 30px; border-radius: 15px; border-width: 1px; border-color: #9381eb;
+        }
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Space || event.text == Key.Return { root.toggle(); return accept; }
+            return reject;
+        }
+    }
+    tap := TouchArea { mouse-cursor: pointer; clicked => { root.toggle(); } }
+}
+
+export struct ToolVisual { name: string, icon: image }
+export global ToolStyle {
+    public pure function symbol-only(tool: Tool) -> bool {
+        return tool == Tool.google || tool == Tool.more;
+    }
+    public pure function visual(tool: Tool) -> ToolVisual {
+        if tool == Tool.copy { return {name: @tr("Copy"), icon: @image-url("icons/copy.svg")}; }
+        if tool == Tool.paste { return {name: @tr("Paste"), icon: @image-url("icons/paste.svg")}; }
+        if tool == Tool.select-all { return {name: @tr("Select all"), icon: @image-url("icons/select.svg")}; }
+        if tool == Tool.translate { return {name: @tr("Translate"), icon: @image-url("icons/translate.svg")}; }
+        if tool == Tool.link { return {name: @tr("Open link"), icon: @image-url("icons/link.svg")}; }
+        if tool == Tool.google { return {name: @tr("Google Search"), icon: @image-url("icons/search.svg")}; }
+        return {name: @tr("More"), icon: @image-url("icons/more.svg")};
+    }
+}
+
+export component Bar inherits Rectangle {
+    in property <Swatch> palette;
+    in property <int> mode: 1;
+    in property <bool> chinese;
+    in property <[Tool]> order;
+    in property <bool> copied;
+    in property <bool> preview;
+    in property <bool> show-google;
+    in property <bool> show-link;
+    callback act(Tool);
+    property <length> inset: mode == 0 ? 4px : 5px;
+    property <length> regular: mode == 0 ? 32px : mode == 2 ? (chinese ? 50px : 74px) : (chinese ? 64px : 74px);
+    property <length> extended: mode == 1 && !chinese ? 98px : regular;
+    property <length> link-width: mode == 0 ? regular : mode == 2 ? (chinese ? 64px : 74px) : (chinese ? 88px : 98px);
+    property <length> symbol-width: mode == 0 ? regular : mode == 2 ? 42px : 38px;
+    width: 2 * inset + 2 * regular + 2 * extended + symbol-width + (show-google ? symbol-width : 0px) + (show-link ? link-width : 0px);
+    height: mode == 0 ? 36px : mode == 2 ? 60px : 44px;
+    background: palette.bar; border-radius: mode == 0 ? 11px : 13px;
+    border-color: palette.edge; border-width: 1px;
+    drop-shadow-blur: 10px; drop-shadow-offset-y: 3px; drop-shadow-color: #10133726;
+    HorizontalLayout {
+        padding: root.inset; spacing: 0px;
+        for tool in root.order: Rectangle {
+            property <ToolVisual> visual: ToolStyle.visual(tool);
+            property <bool> shown: tool == Tool.google ? root.show-google : tool == Tool.link ? root.show-link : true;
+            property <bool> icon-only: root.mode == 0 || ToolStyle.symbol-only(tool);
+            property <bool> long-label: tool == Tool.select-all || tool == Tool.translate;
+            property <length> label-width: root.chinese ? (tool == Tool.link ? 54px : 28px)
+                : tool == Tool.copy || tool == Tool.paste ? 39px : tool == Tool.select-all ? 60px : 65px;
+            property <bool> emphasized: tool == Tool.translate || tool == Tool.link || tap.has-hover;
+            property <color> ink: emphasized || (root.copied && tool == Tool.copy) ? root.palette.accent : root.palette.ink;
+            visible: shown;
+            width: !shown ? 0px : tool == Tool.link ? root.link-width : ToolStyle.symbol-only(tool) ? root.symbol-width : long-label ? root.extended : root.regular;
+            accessible-role: button; accessible-label: visual.name;
+            if shown: Rectangle {
+                width: parent.width - 2px;
+                background: tap.pressed ? root.palette.soft.darker(6%) : parent.emphasized ? root.palette.soft : transparent;
+                border-radius: root.mode == 0 ? 7px : 9px;
+                animate background {duration: 110ms;}
+            }
+            if shown: Image {
+                x: (parent.width - self.width - (root.mode == 1 && !parent.icon-only ? 4px + parent.label-width : 0px)) / 2;
+                y: root.mode == 2 && !parent.icon-only ? 5px : (parent.height - self.height)/2;
+                width: root.mode == 0 ? 18px : root.mode == 1 && !parent.icon-only ? 17px : 19px; height: self.width;
+                colorize: parent.ink;
+                source: root.copied && tool == Tool.copy ? @image-url("icons/check.svg") : parent.visual.icon;
+            }
+            if shown && !icon-only: Label {
+                text: parent.visual.name;
+                x: root.mode == 1 ? (parent.width - self.width + 21px)/2 : 0px;
+                y: root.mode == 1 ? 0px : 25px;
+                width: root.mode == 1 ? parent.label-width : parent.width;
+                height: root.mode == 1 ? parent.height : 20px;
+                horizontal-alignment: center; color: parent.ink;
+                font-size: root.mode == 1 ? 13px : 12px; font-weight: 550;
+            }
+            tap := TouchArea {enabled: parent.shown; mouse-cursor: root.preview ? default : pointer; clicked => {root.act(tool);}}
+        }
+    }
+}
+export component Popup inherits Window {
+    title: @tr("Glint · Selection");
+    no-frame: true; always-on-top: true;
+    background: transparent;
+    in property <Swatch> palette;
+    in property <int> mode;
+    in property <bool> chinese;
+    in property <[Tool]> order;
+    in property <bool> copied;
+    in property <bool> show-google;
+    in property <bool> show-link;
+    callback act(Tool);
+    out property <int> popup-width: (bar.width + 24px) / 1px;
+    out property <int> popup-height: (bar.height + 24px) / 1px;
+    width: popup-width * 1px;
+    height: popup-height * 1px;
+    bar := Bar {
+        x: 12px; y: 9px; order: root.order; chinese: root.chinese; palette: root.palette; mode: root.mode; copied: root.copied;
+        show-google: root.show-google; show-link: root.show-link;
+        act(tool) => {root.act(tool);}
+    }
+}

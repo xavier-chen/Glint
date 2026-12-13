@@ -1,0 +1,127 @@
+import { Tool, ToolStyle, ToolVisual, Label, Hint } from "common.slint";
+
+component Tile inherits Rectangle {
+    in property <Tool> tool;
+    in property <bool> highlighted;
+    in property <bool> inactive;
+    private property <ToolVisual> visual: ToolStyle.visual(tool);
+    accessible-role: list-item; accessible-label: visual.name;
+    border-radius: 9px;
+    background: highlighted ? #f1eeff : #fafafe;
+    border-color: highlighted ? #8874f0 : #e4e5ef;
+    border-width: 1px;
+    HorizontalLayout {
+        alignment: center; spacing: 4px;
+        Rectangle {
+            width: ToolStyle.symbol-only(root.tool) ? 18px : 15px;
+            Image {
+                source: root.visual.icon;
+                width: parent.width; height: self.width;
+                colorize: root.inactive ? #999cad : #6552d3;
+            }
+        }
+        if !ToolStyle.symbol-only(root.tool): Label {
+            text: root.visual.name;
+            font-size: root.tool == Tool.link || root.tool == Tool.translate || root.tool == Tool.select-all ? 12px : 13px;
+            color: root.inactive ? #868a9f : #43465c;
+        }
+    }
+}
+
+export component OrderStrip inherits Rectangle {
+    in property <[Tool]> order;
+    in property <bool> google-enabled;
+    in property <bool> link-enabled;
+    callback reorder(int, int);
+    callback reset;
+    height: 72px;
+    private property <length> pitch: (self.width + 7px) / max(1, order.length);
+    private property <int> selected: 0;
+    private property <int> grabbed: -1;
+    private property <bool> keyboard-mode;
+    private property <bool> moving;
+    private property <int> hovered: clamp(floor((drag.mouse-x + 3.5px) / pitch), 0, order.length - 1);
+    private property <length> offset: clamp(grabbed * pitch + drag.mouse-x - drag.pressed-x, 0px, (order.length - 1) * pitch);
+    private property <int> destination: round(offset / pitch);
+    pure function slot(index: int) -> int {
+        if grabbed < 0 { return index; }
+        if index > grabbed && index <= destination { return index - 1; }
+        if index < grabbed && index >= destination { return index + 1; }
+        return index;
+    }
+    Label { x: 0px; y: 0px; height: 22px; text: @tr("Button order"); font-weight: 600; }
+    Hint {
+        x: 104px; y: 0px; height: 22px; font-size: 12px;
+        text: keyboard.has-focus && root.keyboard-mode
+            ? (root.moving ? @tr("Move with ← → and press Space to finish") : @tr("Select with ← → and press Space to move")) : @tr("Drag to reorder");
+    }
+    Rectangle {
+        x: parent.width - 74px; y: -3px; width: 74px; height: 28px;
+        accessible-role: button; accessible-label: @tr("Reset button order");
+        accessible-action-default => { root.reset(); }
+        Label {
+            x: 0px; width: parent.width; horizontal-alignment: right;
+            text: @tr("Reset"); font-size: 13px;
+            color: reset-tap.has-hover ? #4b34bc : #6856cc;
+        }
+        reset-tap := TouchArea { mouse-cursor: pointer; clicked => { root.reset(); } }
+    }
+    // Keep hit testing on a stationary surface while the tiles slide under it.
+    for tool[i] in root.order: Tile {
+        x: root.slot(i) * root.pitch; y: 30px; height: 40px; width: root.pitch - 7px;
+        tool: tool; visible: i != root.grabbed;
+        inactive: (tool == Tool.google && !root.google-enabled) || (tool == Tool.link && !root.link-enabled);
+        highlighted: root.grabbed < 0 && (root.keyboard-mode && keyboard.has-focus ? root.selected == i : drag.has-hover && root.hovered == i);
+        animate x { duration: root.grabbed < 0 ? 0ms : 120ms; easing: ease-out; }
+    }
+    if root.grabbed >= 0: Tile {
+        x: root.offset; y: 27px; height: 40px; width: root.pitch - 7px;
+        tool: root.order[root.grabbed]; highlighted: true;
+        drop-shadow-blur: 7px; drop-shadow-offset-y: 3px; drop-shadow-color: #30207632;
+    }
+    keyboard := FocusScope {
+        y: 30px; height: 40px;
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.grabbed = -1;
+                root.moving = false;
+                return accept;
+            }
+            if event.text == Key.Space && root.grabbed < 0 {
+                root.keyboard-mode = true;
+                root.moving = !root.moving;
+                return accept;
+            }
+            if root.grabbed < 0 && (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                root.keyboard-mode = true;
+                let before = root.selected;
+                root.selected = clamp(before + (event.text == Key.LeftArrow ? -1 : 1), 0, root.order.length - 1);
+                if root.moving { root.reorder(before, root.selected); }
+                return accept;
+            }
+            return reject;
+        }
+        focus-changed-event => { root.keyboard-mode = self.has-focus; root.moving = false; }
+    }
+    drag := TouchArea {
+        y: 30px; height: 40px;
+        mouse-cursor: root.grabbed >= 0 ? grabbing : grab;
+        pointer-event(ev) => {
+            if ev.kind == PointerEventKind.cancel { root.grabbed = -1; return; }
+            if ev.button != PointerEventButton.left { return; }
+            if ev.kind == PointerEventKind.down {
+                keyboard.focus();
+                root.keyboard-mode = false;
+                root.moving = false;
+                root.selected = root.hovered;
+                root.grabbed = root.hovered;
+            } else if ev.kind == PointerEventKind.up && root.grabbed >= 0 {
+                let from = root.grabbed;
+                let to = root.destination;
+                root.grabbed = -1;
+                root.selected = to;
+                if from != to { root.reorder(from, to); }
+            }
+        }
+    }
+}
