@@ -20,17 +20,16 @@ tempfile = "3"
 flate2 = "1"
 tar = { version = "0.4", default-features = false }
 ring = "0.17"
+ureq = {version="3",features=["json"]}
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ksni = {version="0.3.9", features=["blocking"]}
-ureq = {version="3",features=["json"]}
 x11rb = {version="0.13", features=["xfixes","xtest","shape","xinput","randr"]}
 
 zbus = {version="5", default-features=false, features=["blocking-api","tokio"]}
 
 [target.'cfg(any(target_os="macos", target_os="windows"))'.dependencies]
 tray-icon = "0.21"
-ureq = {version="3",default-features=false,features=["native-tls","gzip","json"]}
 global-hotkey = "0.7"
 raw-window-handle = "0.6"
 

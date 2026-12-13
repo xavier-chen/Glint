@@ -12,14 +12,7 @@ use std::{
 type Outcome = Result<String, String>;
 
 fn agent() -> ureq::Agent {
-    let builder = ureq::Agent::config_builder();
-    #[cfg(not(target_os = "linux"))]
-    let builder = builder.tls_config(
-        ureq::tls::TlsConfig::builder()
-            .provider(ureq::tls::TlsProvider::NativeTls)
-            .build(),
-    );
-    builder
+    ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(55)))
         .max_redirects(0)
         .build()
