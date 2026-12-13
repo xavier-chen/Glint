@@ -1,3 +1,7 @@
+https://github.com/user-attachments/assets/466da93e-c004-4baf-a4ef-d30aa2057aaa
+
+<p align="center"><em>Unmute for English narration and music.</em></p>
+
 <p align="center">
   <img src="assets/glint.svg" width="68" alt="">
 </p>
